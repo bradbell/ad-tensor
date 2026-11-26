@@ -10,6 +10,7 @@ The Benchmarks Library
 General purpose routines used by the ad_tensor benchmarks:
 {xrst_toc_table
     benchmarks/lib/elapsed_ms.cpp
+    benchmarks/lib/interp1d.cpp
 }
 
 {xrst_end benchmarks_lib}
@@ -17,6 +18,7 @@ General purpose routines used by the ad_tensor benchmarks:
 #
 add_library(benchmarks_lib SHARED
     elapsed_ms.cpp
+    interp1d.cpp
 )
 target_link_libraries(benchmarks_lib
     PRIVATE
