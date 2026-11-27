@@ -36,6 +36,7 @@ piecewise linear interpolation.
 x_grid
 ******
 is a monotone increasing 1D tensor specifying the interpolation knots.
+This vector must not be empty.
 
 y_grid
 ******
@@ -46,7 +47,10 @@ y_value
 *******
 has the same shape as x_value and is the value of the interpolate
 at the corresponding points.
-Let i_value be a valid x_value index and n_grid be the length of x_grid.
+
+If x_grid has length one, all of the elements of y_value are
+equal to y_grid[0]. Otherwise,
+let i_value be a valid x_value index and n_grid be the length of x_grid.
 
 #.  If x_value[i_value] < x_grid[0], y_value[i_value] = y_grid[0]
 
@@ -106,9 +110,14 @@ TensorType interp1d(
     assert( x_grid.sizes() == y_grid.sizes() &&
         "interp1d: x_grid and y_grid must have the same shape"
     );
-    assert( x_grid.size(0) >= 2 &&
+    assert( x_grid.size(0) > 0 &&
         "interp1d: x_grid must has length greater than or equal 2"
     );
+    if( x_grid.size(0) == 1 ) {
+        c10::IntArrayRef shape = x_value.sizes();
+        TensorType y_value = y_grid.expand(shape);
+        return y_value;
+    }
     //
     // n_grid
     int64_t n_grid = x_grid.size(0);
@@ -169,13 +178,23 @@ TEST(benchmarks_lib, interp1d) {
     // adten
     using ad_tensor::adten_t;
     //
+    // ax_grid, ay_grid, ax_value
+    adten_t ax_grid    = adten_t( torch::tensor( {-2.0, 0.0, 2.0} ) );
+    adten_t ay_grid    = adten_t( torch::tensor( {2.0, 0.0, 2.0} ) );
+    adten_t ax_value   = adten_t( torch::tensor( {-0.5, 0.5} ) );
+    //
+    // ay_value
+    adten_t ay_value = interp1d(ax_value, ax_grid, ay_grid);
+    EXPECT_EQ( ay_value.sizes(), ax_value.sizes() );
+    EXPECT_TRUE( ay_value.at_ten().equal( torch::tensor( {0.5, 0.5} ) ) );
+    //
     // x_grid, y_grid, x_value
-    adten_t x_grid    = adten_t( torch::tensor( {-2.0, 0.0, 2.0} ) );
-    adten_t y_grid    = adten_t( torch::tensor( {2.0, 0.0, 2.0} ) );
-    adten_t x_value   = adten_t( torch::tensor( {-0.5, 0.5} ) );
+    at::Tensor x_grid  = torch::tensor( {0.0} );
+    at::Tensor y_grid  = torch::tensor( {6.0} );
+    at::Tensor x_value = torch::tensor( {1.0, 2.0, 3.0} );
     //
     // y_value
-    adten_t y_value = interp1d(x_value, x_grid, y_grid);
+    at::Tensor y_value = interp1d(x_value, x_grid, y_grid);
     EXPECT_EQ( y_value.sizes(), x_value.sizes() );
-    EXPECT_TRUE( y_value.at_ten().equal( torch::tensor( {0.5, 0.5} ) ) );
+    EXPECT_TRUE( y_value.equal( torch::tensor( {6.0, 6.0, 6.0} ) ) );
 }
