@@ -37,6 +37,9 @@ add_executable(tests
     adten/split.cpp
     adten/sum.cpp
     adten/transpose.cpp
+    adten/unary/exp.cpp
+    adten/unary/inverse.cpp
+    adten/unary/logdet.cpp
     adten/view.cpp
     adten/where.cpp
     dev/base_op.cpp

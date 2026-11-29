@@ -32,6 +32,7 @@ Contents
     src/dev/shape_at_index.cpp
     src/dev/tensor_at_index.cpp
     src/dev/vec_sets.cpp
+    tests/adten/unary/inverse.cpp
 }
 {xrst_comment END_SORT_THIS_LINE_MINUS_2}
 

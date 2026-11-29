@@ -21,28 +21,15 @@ TEST(examples_adten, unary_exp)  {
     using ad_tensor::adten_t;
     using ad_tensor::vector;
     //
-    // v, f
-    vector<at::Tensor> v;
-    v.push_back( torch::tensor( {2.0, 4.0} ) );
-    vector<adten_t> av = adten_t::start_recording(v);
-    vector<adten_t>  ar;
-    ar.push_back( av[0].exp() );
-    ad_tensor::adfn_t f  = adten_t::stop_recording(ar, "f");
+    // x, f
+    vector<at::Tensor> x  = { torch::tensor( {2.0, 4.0} ) };
+    vector<adten_t>    ax = adten_t::start_recording(x);
+    vector<adten_t>    ay = { ax[0].exp() };
+    ad_tensor::adfn_t  f  = adten_t::stop_recording(ay, "f");
     //
-    // v_all, r
-    vector<at::Tensor> v_all = f.forward_var(v);
-    vector<at::Tensor> r     = f.get_range(v_all);
-    EXPECT_TRUE( r[0].equal( v[0].exp() ) );
-    //
-    // dv, dr
-    vector<at::Tensor> dv;
-    dv.push_back( torch::tensor( {3.0, 5.0} ) );
-    vector<at::Tensor> dr = f.forward_der(dv, v_all);
-    EXPECT_TRUE( dr[0].equal( r[0] * dv[0] ) );
-    //
-    // dr, dv
-    dr[0] = torch::tensor( {6.0, 7.0} );
-    dv     = f.reverse_der(dr, v_all);
-    EXPECT_TRUE( dv[0].equal( r[0] * dr[0] ) );
+    // y
+    vector<at::Tensor> v_all = f.forward_var(x);
+    vector<at::Tensor> y     = f.get_range(v_all);
+    EXPECT_TRUE( y[0].equal( x[0].exp() ) );
 }
 // END_CPP
