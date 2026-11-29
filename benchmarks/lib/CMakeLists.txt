@@ -19,6 +19,7 @@ General purpose routines used by the ad_tensor benchmarks:
 add_library(benchmarks_lib SHARED
     elapsed_ms.cpp
     interp1d.cpp
+    interp2d.cpp
 )
 target_link_libraries(benchmarks_lib
     PRIVATE

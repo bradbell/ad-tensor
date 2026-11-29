@@ -3,13 +3,15 @@
 // SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
 // SPDX-FileContributor: 2026 Bradley M. Bell
 // ----------------------------------------------------------------------------
+#include <ad_tensor/ad_tensor.hpp>
+
 at::Tensor interp1d(
     const at::Tensor& x_value ,
     const at::Tensor& x_grid  ,
     const at::Tensor& y_grid
 );
-adten_t interp1d(
-    const adten_t& x_value ,
-    const adten_t& x_grid  ,
-    const adten_t& y_grid
+ad_tensor::adten_t interp1d(
+    const ad_tensor::adten_t& x_value ,
+    const ad_tensor::adten_t& x_grid  ,
+    const ad_tensor::adten_t& y_grid
 );
