@@ -3,7 +3,7 @@
 // SPDX-FileContributor: 2026 Bradley M. Bell
 // ----------------------------------------------------------------------------
 /*
-{xrst_begin benchmarks_interp2d ben}
+{xrst_begin interp2d ben}
 {xrst_spell
     hpp
     interpolant
@@ -18,9 +18,10 @@ benchmarks/lib/interp2.hpp
 
 Syntax
 ******
-{xrst_code cpp}
+::
+
     y_value = interp1d(x_value, x_grid, y_grid)
-{xrst_code}
+
 
 Prototype
 *********
@@ -31,79 +32,74 @@ Prototype
 
 x_value
 *******
-is a vector, with size 2,
-of 1D tensors specifying the x values at which to evaluate the
+specifies the x values at which to evaluate the
 piecewise bilinear interpolation.
-This vector has size two each of it's 1D tensors has the same size.
-We use n_interpolate for that size; i.e.,
-{xrst_code cpp}
-    n_interpolate = x_value[i].size(0)
-{xrst_code}
+This vector has size two and each of it's tensors is 1D
+and has the same size.
+We use n_interpolate for that size; i.e., for k = 0, 1
+::
+
+    n_interpolate = x_value[k].size(0)
 
 x_grid
 ******
 is a vector, with size 2,
 of monotone increasing 1D tensors specifying the interpolation
 knots for the corresponding dimension.
-We use n_grid for the number of knots in each dimension; i.e.,
-{xrst_code cpp}
-    n_grid[i] = x_grid[i].size(0)
-{xrst_code}
+We use n_grid for the number of knots in each dimension; i.e., for k = 0, 1
+::
+
+    n_grid[k] = x_grid[k].size(0)
 
 y_grid
 ******
-is a tensor with shape {n_grid[0], n_grid[1]}
+is a tensor with shape ``{ n_grid[0] , n_grid[1] }``
 specifying the value of the interpolating function y = f(x)
-at the knots; i.e., for i = 0, ..., n_grid[0]-1 and j = 0, ..., n_grid[1]-1
-{xrst_code cpp}
-    y_grid[i, j] = f( x_grid[0], x_grid[1] )
-{xrst_code}
+at the knots; i.e.,
+::
+
+    for i = 0, ..., n_grid[0]-1
+        for j = 0, ..., n_grid[1]-1
+            y_grid[i, j] = f( x_grid[0][i], x_grid[1][j] )
 
 y_value
 *******
 is a 1D tensor with size n_interpolate containing the y values
-corresponding to the interpolant; i.e. for ell = 0, ..., n_interpolate - 1
-{xrst_code cpp}
-    y_value[ell] = f( x_value[0][ell], x_value[1][ell] )
-{xrst_code}
+corresponding to the interpolant; i.e.,
+::
 
-If n_grid[0] is one,
-{xrst_code cpp}
-    y_value = interp1d(x_value[1], x_grid[1], y_grid[0,:] )
-{xrst_code}
+    for ell = 0, ..., n_interpolate - 1
+        y_value[ell] = f( x_value[0][ell], x_value[1][ell] )
 
-If n_grid is one,
-{xrst_code cpp}
-    y_value = interp1d(x_value[0], x_grid[0], z_grid[:,0] )
-{xrst_code}
-
-Otherwise,
-let i_value be a valid index for x_value and y_value.
+Let i_value be a valid index for x_value and y_value.
 
 #.  For k = 0, 1 define
-    {xrst_code cpp}
-    x_clamp[k] = x_value[k].clamp( x_grid[k][0], x_grid[k][ n_grid[k] - 1 )
-    {xrst_code}
+    ::
 
-#.  let i and j be such that:
-    {xrst_code cpp}
-    x_grid[0][i] <= x_clamp[0][i_value] <= x_grid[0][i+1]
-    x_grid[1][j] <= x_clamp[1][i_value] <= x_grid[1][j+1]
-    {xrst_code}
+        x_clamp[k] = x_value[k].clamp( x_grid[k][0], x_grid[k][ n_grid[k] - 1 )
+
+
+#.  let i and j be such that
+    ::
+
+        x_grid[0][i] <= x_clamp[0][i_value] <= x_grid[0][i+1]
+        x_grid[1][j] <= x_clamp[1][i_value] <= x_grid[1][j+1]
+
     Then
+    ::
 
-        y_value[i_value] = f( x_clamp[0][i_value] , x_clamp[1][i_value] )
+        y_value[i_value] = g( x_clamp[0][i_value] , x_clamp[1][i_value] )
 
-    where f(x) is the bilinear function that satisfies the
-    following conditions
-    {xrst_code cpp}
-    f( x_grid[0][i],   x_grid[1][j] )   = y_grid[i, j]
-    f( x_grid[0][i],   x_grid[1][j+1] ) = y_grid[i, j+1]
-    f( x_grid[0][i+1], x_grid[1][j] )   = y_grid[i+1, j]
-    f( x_grid[0][i+1], x_grid[1][j+1] ) = y_grid[i+1, j+1]
-    {xrst_code}
+    where g(x) is the bilinear function that satisfies the following conditions
+    ::
 
-{xrst_end benchmarks_interp2d}
+        f( x_grid[0][i],   x_grid[1][j] )   = y_grid[i,   j]
+        f( x_grid[0][i],   x_grid[1][j+1] ) = y_grid[i,   j+1]
+        f( x_grid[0][i+1], x_grid[1][j] )   = y_grid[i+1, j]
+        f( x_grid[0][i+1], x_grid[1][j+1] ) = y_grid[i+1, j+1]
+
+
+{xrst_end interp2d}
 */
 //
 #include <gtest/gtest.h>

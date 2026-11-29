@@ -3,9 +3,10 @@
 // SPDX-FileContributor: 2026 Bradley M. Bell
 // ----------------------------------------------------------------------------
 /*
-{xrst_begin benchmarks_interp1d ben}
+{xrst_begin interp1d ben}
 {xrst_spell
     hpp
+    interpolant
 }
 
 One Dimensional Piecewise Linear Interpolation
@@ -17,9 +18,8 @@ benchmarks/lib/interp1.hpp
 
 Syntax
 ******
-{xrst_code cpp}
+::
     y_value = interp1d(x_value, x_grid, y_grid)
-{xrst_code}
 
 Prototype
 *********
@@ -37,39 +37,50 @@ x_grid
 ******
 is a monotone increasing 1D tensor specifying the interpolation knots.
 This vector must not be empty.
+We use n_grid for the number of knots; i.e.m
+::
+
+    n_grid = x_grid.size(0)
 
 y_grid
 ******
-has the same shape as x_grid and specifies the interpolation value
-at the grid points.
+has the same shape as x_grid and specifies the value of the
+interpolating function y = f(x) at the knots; i.e.,
+::
+
+    for i = 0, ..., n_grid - 1
+        y_grid[i] = f( x_grid[i] )
 
 y_value
 *******
-has the same shape as x_value and is the value of the interpolate
+has the same shape as x_value and is the value of the interpolant
 at the corresponding points.
 
 If x_grid has length one, all of the elements of y_value are
-equal to y_grid[0]. Otherwise,
-let i_value be a valid x_value index and n_grid be the length of x_grid.
+equal to ``y_grid[0]``. Otherwise,
+Let i_value be a valid x_value index and define
+::
 
-#.  If x_value[i_value] < x_grid[0], y_value[i_value] = y_grid[0]
+    x_clamp = x_value.clamp( x_grid[0], x_grid[n_grid-1] )
 
-#.  If x_value[i_value] > x_grid[n_grid-1], y_value[i_value] = y_grid[n_grid-1]
+Let i be such that
+::
 
-#.  Otherwise let i_grid be such that:
+    x_grid[i] <= x_clamp[i_value] <= x_grid[i + 1]
 
-        x_grid[i_grid] <= x_value[i_value] <= x_grid[i_grid + 1]
+Then
+::
 
-    and define slope by
+    y_value[i_value] = g( x_clamp[i_value] )
 
-        slope = ( y_grid[i + 1] - y_grid[i] ) / ( x_grid[i + 1] - x_grid[i] )
+where g(x) is the linear function that satisfies the following conditions
+::
 
-    The value y_value[i_value] is
+    g( x_grid[i] )   = y_grid[i]
+    g( x_grid[i+1] ) = y_grid[i+1]
 
-        y_grid[i_grid] + slope * (x_value[i_value] - x_grid[i_grid] )
 
-
-{xrst_end benchmarks_interp1d}
+{xrst_end interp1d}
 */
 //
 #include <gtest/gtest.h>
