@@ -82,12 +82,12 @@ namespace {
     using ad_tensor::vector;
     //
     // index
-    adten_t get_index(
+    adten_t at_index(
         const adten_t&         input     ,
         const vector<adten_t>& index_vec ) {
         return input.index(index_vec);
     }
-    at::Tensor get_index(
+    at::Tensor at_index(
         const at::Tensor&         input     ,
         const vector<at::Tensor>& index_vec ) {
         vector<at::indexing::TensorIndex> at_index_vec;
@@ -119,41 +119,45 @@ TensorType interp1d(
         return y_value;
     }
     //
-    // n_grid
-    int64_t n_grid = x_grid.size(0);
+    // n_grid_m1
+    TensorType n_grid_m1 = TensorType( torch::tensor( x_grid.size(0) - 1 ) );
     //
-    // zero_ten
-    TensorType zero_ten  = TensorType( torch::tensor( 0.0 ) );
+    // zero, one
+    TensorType zero = TensorType( torch::tensor( 0 ) );
+    TensorType one  = TensorType( torch::tensor( 1 ) );
     //
-    // one_ten
-    TensorType one_ten       = TensorType( torch::tensor( 1 ) );
-    TensorType n_grid_m1_ten = TensorType( torch::tensor( n_grid - 1 ) );
-
-    //
-    // grid_index_plus_vec, grid_index_minus_vec
+    // grid_index
     bool out_int32   = false;
     bool right       = false;
-    TensorType grid_index       = bucketize(x_value, x_grid, out_int32, right);
-    TensorType grid_index_plus  = grid_index.clamp(one_ten, n_grid_m1_ten);
-    TensorType grid_index_minus = grid_index_plus - one_ten;
-    vector<TensorType> grid_index_plus_vec  = { grid_index_plus };
-    vector<TensorType> grid_index_minus_vec = { grid_index_minus };
+    TensorType grid_index  = bucketize(x_value, x_grid, out_int32, right);
     //
-    // x_minus, y_minus
-    TensorType x_minus = get_index(x_grid, grid_index_minus_vec );
-    TensorType y_minus = get_index(y_grid, grid_index_minus_vec );
+    // grid_index_plus, grid_index_minus
+    TensorType grid_index_plus  = grid_index.clamp(one, n_grid_m1);
+    TensorType grid_index_minus = grid_index_plus - one;
     //
-    // x_plus, y_plus
-    TensorType x_plus = get_index(x_grid, grid_index_plus_vec );
-    TensorType y_plus = get_index(y_grid, grid_index_plus_vec );
+    // grid_plus, grid_minus
+    TensorType grid_plus  = at_index(x_grid, {grid_index_plus} );
+    TensorType grid_minus = at_index(x_grid, {grid_index_minus} );
     //
-    // weight
-    TensorType weight = (x_value - x_minus) / (x_plus - x_minus);
-    weight            = weight.clamp(zero_ten, one_ten);
+    // value_minus_grid
+    TensorType value_minus_grid =
+        (x_value - grid_minus) / (grid_plus - grid_minus);
+    value_minus_grid = value_minus_grid.clamp(zero, one);
     //
-    // y_value
-    TensorType y_value = y_minus + (y_plus - y_minus) * weight;
-    return y_value;
+    // grid_minus_value
+    TensorType grid_minus_value =
+        (grid_plus - x_value) / (grid_plus - grid_minus);
+    grid_minus_value = grid_minus_value.clamp(zero, one);
+    //
+    // sum
+    TensorType y_plus = at_index(y_grid, { grid_index_plus} );
+    TensorType sum    = y_plus * value_minus_grid;
+    //
+    // sum
+    TensorType y_minus = at_index(y_grid, { grid_index_minus} );
+    sum               += y_minus * grid_minus_value;
+    //
+    return sum;
 }
 // BEGIN_INTERP1D_AT_TENSOR
 at::Tensor interp1d(

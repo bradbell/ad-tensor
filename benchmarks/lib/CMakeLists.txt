@@ -11,6 +11,7 @@ General purpose routines used by the ad_tensor benchmarks:
 {xrst_toc_table
     benchmarks/lib/elapsed_ms.cpp
     benchmarks/lib/interp1d.cpp
+    benchmarks/lib/interp2d.cpp
 }
 
 {xrst_end benchmarks_lib}
