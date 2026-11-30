@@ -33,6 +33,7 @@ unary_function
 **************
 is one of the following unary functions:
 {xrst_comment BEGIN_SORT_THIS_LINE_PLUS_1}
+cos,
 exp,
 inverse,
 logdet,
@@ -47,6 +48,7 @@ Example
 *******
 {xrst_comment BEGIN_SORT_THIS_LINE_PLUS_2}
 {xrst_toc_table
+    examples/adten/unary/cos.cpp
     examples/adten/unary/exp.cpp
     examples/adten/unary/inverse.cpp
     examples/adten/unary/logdet.cpp
@@ -101,6 +103,11 @@ adten_t adten_t::unary( dev::op_enum_t op_enum, const adten_t& operand )
         // exp
         case dev::op_enum_t::exp:
         res_at_ten = operand.at_ten().exp();
+        break;
+        //
+        // cos
+        case dev::op_enum_t::cos:
+        res_at_ten = operand.at_ten().cos();
         break;
         //
         // sin

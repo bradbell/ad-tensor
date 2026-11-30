@@ -46,6 +46,7 @@ add_executable(examples
     adten/split.cpp
     adten/sum.cpp
     adten/transpose.cpp
+    adten/unary/cos.cpp
     adten/unary/exp.cpp
     adten/unary/inverse.cpp
     adten/unary/logdet.cpp

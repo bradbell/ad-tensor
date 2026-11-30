@@ -31,6 +31,7 @@ namespace ad_tensor { namespace dev {
             case op_enum_t::cat:              return "cat";
             case op_enum_t::conv1d:           return "conv1d";
             case op_enum_t::conv_transpose1d: return "conv_transpose1d";
+            case op_enum_t::cos:              return "cos";
             case op_enum_t::div:              return "div";
             case op_enum_t::dom:              return "dom";
             case op_enum_t::eq:               return "eq";

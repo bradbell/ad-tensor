@@ -323,6 +323,7 @@ public:
     //
     // Numeric unary operators
     AD_TENSOR_UNARY_OP(exp);
+    AD_TENSOR_UNARY_OP(cos);
     AD_TENSOR_UNARY_OP(sin);
     AD_TENSOR_UNARY_OP(logdet);
     AD_TENSOR_UNARY_OP(inverse);

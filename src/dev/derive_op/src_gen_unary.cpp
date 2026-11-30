@@ -111,6 +111,12 @@ std::string src_gen_unary(
         }
         break;
         //
+        // cos
+        case dev::op_enum_t::cos: {
+            constexpr const char* fmt = "{} = {}.cos();";
+            src = std::format(fmt, target_src, operand_src);
+        }
+        //
         // sin
         case dev::op_enum_t::sin: {
             constexpr const char* fmt = "{} = {}.sin();";

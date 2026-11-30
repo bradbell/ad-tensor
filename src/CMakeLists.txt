@@ -68,6 +68,7 @@ add_library(ad_tensor SHARED
     dev/derive_op/cat_op.cpp
     dev/derive_op/conv1d_op.cpp
     dev/derive_op/conv_transpose1d_op.cpp
+    dev/derive_op/cos_op.cpp
     dev/derive_op/div_op.cpp
     dev/derive_op/dom_op.cpp
     dev/derive_op/eq_op.cpp

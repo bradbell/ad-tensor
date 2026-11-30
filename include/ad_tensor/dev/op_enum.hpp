@@ -46,6 +46,7 @@ namespace ad_tensor { namespace dev { enum struct op_enum_t
 {   // END_OP_ENUM_T
     //
     // BEGIN_UNARY BEGIN_SORT_THIS_LINE_PLUS_1
+    cos,         // cosine function
     exp,         // exponentiation
     inverse,     // maxtrix inverse
     logdet,      // log of determinant
