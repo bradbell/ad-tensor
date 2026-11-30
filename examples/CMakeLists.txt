@@ -49,6 +49,7 @@ add_executable(examples
     adten/unary/exp.cpp
     adten/unary/inverse.cpp
     adten/unary/logdet.cpp
+    adten/unary/sin.cpp
     adten/view.cpp
     adten/where.cpp
     atom/ad_forward_der.cpp

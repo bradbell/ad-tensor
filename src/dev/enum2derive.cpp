@@ -38,6 +38,7 @@ const base_op_t<TensorType>& enum2derive(op_enum_t op_enum) {
     static const ne_op_t<TensorType>                  ne_op;
     static const pad_op_t<TensorType>                 pad_op;
     static const result_op_t<TensorType>              result_op;
+    static const sin_op_t<TensorType>                 sin_op;
     static const slice_op_t<TensorType>               slice_op;
     static const solve_op_t<TensorType>               solve_op;
     static const split_op_t<TensorType>               split_op;
@@ -78,6 +79,7 @@ const base_op_t<TensorType>& enum2derive(op_enum_t op_enum) {
         case op_enum_t::mul:                 return mul_op;
         case op_enum_t::ne:                  return ne_op;
         case op_enum_t::pad:                 return pad_op;
+        case op_enum_t::sin:                 return sin_op;
         case op_enum_t::slice:               return slice_op;
         case op_enum_t::solve:               return solve_op;
         case op_enum_t::split:               return split_op;

@@ -111,6 +111,12 @@ std::string src_gen_unary(
         }
         break;
         //
+        // sin
+        case dev::op_enum_t::sin: {
+            constexpr const char* fmt = "{} = {}.sin();";
+            src = std::format(fmt, target_src, operand_src);
+        }
+        //
         // minus
         case op_enum_t::minus: {
             constexpr const char* fmt = "{} = - {};";

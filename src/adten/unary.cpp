@@ -36,6 +36,7 @@ is one of the following unary functions:
 exp,
 inverse,
 logdet,
+sin,
 {xrst_comment END_SORT_THIS_LINE_MINUS_1}
 
 aresult
@@ -49,6 +50,7 @@ Example
     examples/adten/unary/exp.cpp
     examples/adten/unary/inverse.cpp
     examples/adten/unary/logdet.cpp
+    examples/adten/unary/sin.cpp
 }
 {xrst_comment END_SORT_THIS_LINE_MINUS_2}
 
@@ -99,6 +101,11 @@ adten_t adten_t::unary( dev::op_enum_t op_enum, const adten_t& operand )
         // exp
         case dev::op_enum_t::exp:
         res_at_ten = operand.at_ten().exp();
+        break;
+        //
+        // sin
+        case dev::op_enum_t::sin:
+        res_at_ten = operand.at_ten().sin();
         break;
         //
         // logdet

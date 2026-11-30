@@ -4,23 +4,6 @@ set -e -u
 # SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
 # SPDX-FileContributor: 2026 Bradley M. Bell
 # -----------------------------------------------------------------------------
-# List of files that need to change when adding a new unary operator:
-#
-# Need to be edited by hand:
-#   src/dev/derive_op/<fun_name>_op.cpp
-#   src/examples/adten/unary.cpp
-#
-# Automatically generated file should work:
-#   examples/CMakeLists.txt
-#   include/ad_tensor/adten.hpp
-#   include/ad_tensor/dev/op_enum.hpp
-#   include/ad_tensor/dev/derive_op.hpp
-#   src/adten/unary.cpp
-#   src/dev/derive_op/src_gen_unary.cpp
-#   src/CMakeLists.txt
-#   src/dev/enum2derive.cpp
-#   src/dev/to_string.cpp
-# -----------------------------------------------------------------------------
 # script_path
 script_dir="$( dirname -- "${BASH_SOURCE[0]}" )"
 script_dir="$( cd -- "$script_dir" &> /dev/null && pwd )"
@@ -75,14 +58,30 @@ echo "$file_out"
 sed -f temp.sed $file_in > $file_out
 git add $file_out
 # -----------------------------------------------------------------------------
-file='examples/CMakeLists.txt'
+file_in=tests/adten/unary/exp.cpp
+file_out=tests/adten/unary/$fun_name.cpp
 cat << EOF > temp.sed
-s|^\\( *\\)aten/unary/exp.cpp|&\\
-\\1aten/unary/${fun_name}.cpp|
+s|exp|$fun_name|g
 EOF
-git checkout --quiet $file
-echo "$file"
-sed -i $file -f temp.sed
+git checkout --quiet $file_in
+echo "$file_out"
+sed -f temp.sed $file_in > $file_out
+git add $file_out
+# -----------------------------------------------------------------------------
+list='
+    examples/CMakeLists.txt
+    tests/CMakeLists.txt
+'
+cat << EOF > temp.sed
+s|^\\( *\\)adten/unary/exp.cpp|&\\
+\\1adten/unary/${fun_name}.cpp|
+EOF
+for file in $list
+do
+    git checkout --quiet $file
+    echo "$file"
+    sed -i $file -f temp.sed
+done
 # -----------------------------------------------------------------------------
 file='include/ad_tensor/adten.hpp'
 cat << EOF > temp.sed
@@ -209,10 +208,12 @@ sed -i $file -f temp.sed
 set +e
 tools/check_sort.sh
 set -e
-echo
-echo 'The following files require editing by hand:'
-echo '    src/dev/derive_op/${fun_name}_op.cpp'
-echo '    examples/adten/unary.cpp'
+cat << EOF
+The following file may require editing by hand:
+    examples/adten/unary/${fun_name}.cpp'
+The following files must be editing by hand:
+    src/dev/derive_op/${fun_name}_op.cpp'
+    tests/adten/unary/${fun_name}.cpp'
 # -----------------------------------------------------------------------------
 
 echo "$script_path: OK"

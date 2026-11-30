@@ -40,6 +40,7 @@ add_executable(tests
     adten/unary/exp.cpp
     adten/unary/inverse.cpp
     adten/unary/logdet.cpp
+    adten/unary/sin.cpp
     adten/view.cpp
     adten/where.cpp
     dev/base_op.cpp

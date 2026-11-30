@@ -21,7 +21,6 @@ void exp_op_t<TensorType>::forward_par(
     //
     // arg_start
     size_t    arg_start = agraph.m_arg_start[op_index];
-    //
 #ifndef NDEBUG
     //
     // vitype
@@ -66,9 +65,7 @@ void exp_op_t<TensorType>::forward_var(
     //
     // arg_start
     size_t    arg_start = agraph.m_arg_start[op_index];
-    //
 #ifndef NDEBUG
-    //
     // vitype
     vitype_t vitype   = agraph.m_arg_type[arg_start];
     assert( vitype  == vitype_t::variable );
@@ -114,9 +111,7 @@ void exp_op_t<TensorType>::forward_der(
     //
     // arg_start
     size_t    arg_start = agraph.m_arg_start[op_index];
-    //
 #ifndef NDEBUG
-    //
     // vitype
     vitype_t vitype   = agraph.m_arg_type[arg_start];
     assert( vitype  == vitype_t::variable );
@@ -174,9 +169,7 @@ void exp_op_t<TensorType>::reverse_der(
     //
     // arg_start
     size_t    arg_start = agraph.m_arg_start[op_index];
-    //
 #ifndef NDEBUG
-    //
     // vitype
     vitype_t vitype   = agraph.m_arg_type[arg_start];
     assert( vitype  == vitype_t::variable );

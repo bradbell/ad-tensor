@@ -90,6 +90,7 @@ add_library(ad_tensor SHARED
     dev/derive_op/ne_op.cpp
     dev/derive_op/pad_op.cpp
     dev/derive_op/result_op.cpp
+    dev/derive_op/sin_op.cpp
     dev/derive_op/slice_op.cpp
     dev/derive_op/solve_op.cpp
     dev/derive_op/split_op.cpp
