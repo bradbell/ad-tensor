@@ -23,12 +23,11 @@ TEST(tests_adten, unary_sin)  {
     vector<at::Tensor> y     = f.get_range(v_all, p_all);
     EXPECT_TRUE( y[0].equal( x[0].sin() ) );
     EXPECT_TRUE( y[1].equal( p[0].sin() ) );
-# if 0
     //
     // dx, dy
     vector<at::Tensor> dx = { torch::tensor( {3.0, 4.0, 5.0} ) };
     vector<at::Tensor> dy = f.forward_der(dx, v_all, p_all);
-    EXPECT_TRUE( dy[0].equal( y[0] * dx[0] ) );
+    EXPECT_TRUE( dy[0].equal( x[0].cos() * dx[0] ) );
     EXPECT_TRUE( ad_tensor::not_defined( dy[1] ) );
     //
     // py, px
@@ -37,7 +36,6 @@ TEST(tests_adten, unary_sin)  {
         torch::tensor( {9.0, 10.0} )
     };
     vector<at::Tensor> px  = f.reverse_der(py, v_all, p_all);
-    EXPECT_TRUE( px[0].equal( y[0] * py[0] ) );
-# endif
+    EXPECT_TRUE( px[0].equal( x[0].cos() * py[0] ) );
 }
 // END_CPP

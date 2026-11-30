@@ -211,9 +211,10 @@ set -e
 cat << EOF
 The following file may require editing by hand:
     examples/adten/unary/${fun_name}.cpp'
-The following files must be editing by hand:
-    src/dev/derive_op/${fun_name}_op.cpp'
+The following file must be edited by hand:
     tests/adten/unary/${fun_name}.cpp'
+The functions forward_der and reverse_der in the file below must be edited:
+    src/dev/derive_op/${fun_name}_op.cpp'
 # -----------------------------------------------------------------------------
 
 echo "$script_path: OK"

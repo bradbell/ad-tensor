@@ -126,7 +126,8 @@ void cos_op_t<TensorType>::forward_der(
         return;
     }
     // for_der
-    for_der[op_index] = for_der[operand_index] * var_all[op_index];
+    TensorType op_der = - var_all[operand_index].sin();
+    for_der[op_index] = for_der[operand_index] * op_der;
 }
 template void cos_op_t<at::Tensor>::forward_der(
     size_t                       op_index    ,
@@ -182,10 +183,11 @@ void cos_op_t<TensorType>::reverse_der(
     size_t           operand_index  = agraph.m_arg_value[arg_start];
     //
     // rev_der[operand_index]
+    TensorType minus_op_der = var_all[operand_index].sin();
     if( not_defined(rev_der[operand_index]) ) {
-        rev_der[operand_index]  = var_all[op_index] * rev_der[op_index];
+        rev_der[operand_index]  = - minus_op_der * rev_der[op_index];
     } else {
-        rev_der[operand_index] += var_all[op_index] * rev_der[op_index];
+        rev_der[operand_index] -= minus_op_der * rev_der[op_index];
     }
 }
 template void cos_op_t<at::Tensor>::reverse_der(
