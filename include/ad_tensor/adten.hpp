@@ -321,13 +321,6 @@ public:
     AD_TENSOR_COMPOUND_ASSIGNMENT(*)
     AD_TENSOR_COMPOUND_ASSIGNMENT(/)
     //
-    // Numeric unary operators
-    AD_TENSOR_UNARY_OP(exp);
-    AD_TENSOR_UNARY_OP(cos);
-    AD_TENSOR_UNARY_OP(sin);
-    AD_TENSOR_UNARY_OP(logdet);
-    AD_TENSOR_UNARY_OP(inverse);
-    //
     // Numeric binary operators
     AD_TENSOR_BINARY_OP(+, add)
     AD_TENSOR_BINARY_OP(-, sub)
@@ -341,6 +334,15 @@ public:
     AD_TENSOR_BINARY_OP(!=, ne)
     AD_TENSOR_BINARY_OP(>=, ge)
     AD_TENSOR_BINARY_OP(>,  gt)
+    //
+    // Numeric unary operators
+    // BEGIN_SORT_THIS_LINE_PLUS_1
+    AD_TENSOR_UNARY_OP(cos);
+    AD_TENSOR_UNARY_OP(exp);
+    AD_TENSOR_UNARY_OP(inverse);
+    AD_TENSOR_UNARY_OP(logdet);
+    AD_TENSOR_UNARY_OP(sin);
+    // END_SORT_THIS_LINE_MINUS_1
     //
     // -----------------------------------------------------------------------
     // The adten_t member functions below are in alphabetical order
