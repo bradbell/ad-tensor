@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
 // SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
 // SPDX-FileContributor: 2026 Bradley M. Bell
+// SPDX-FileContributor: 2026 Garland Culbreth
 // ----------------------------------------------------------------------------
 /*
 {xrst_begin interp2d ben}
@@ -162,13 +163,13 @@ TensorType interp2d(
             int64_t n1 = x_grid[1].size(0);
             TensorType y_value =
                 interp1d(x_value[1], x_grid[1], y_grid.view( {n1} ) );
-            return y_value.view( {1, n1} );
+            return y_value;
         }
         if( n == 1 && k == 1) {
             int64_t n0 = x_grid[0].size(0);
             TensorType y_value =
                 interp1d(x_value[0], x_grid[0], y_grid.view( {n0} ) );
-            return y_value.view( {n0, 1} );
+            return y_value;
         }
         //
         // n_m1
@@ -276,6 +277,56 @@ TEST(benchmarks_lib, interp2d) {
     at::Tensor check   = torch::tensor({
         y_fun(1.0, 2.0), y_fun(3.0, 4.0), y_fun(4.0, 4.0)
     });
+    EXPECT_EQ( y_value.dim(), 1 );
+    EXPECT_TRUE( y_value.allclose( check ) );
+}
+//
+// single knot in dimension 0
+TEST(benchmarks_lib, interp2d_single_knot_0) {
+    //
+    // x_grid, y_grid
+    // y = 3 + x1 / 2
+    vector<at::Tensor> x_grid = {
+        torch::tensor( {1.0} ),
+        torch::tensor( {-4.0, 4.0} )
+    };
+    at::Tensor y_grid = torch::tensor( {1.0, 5.0} ).view( {1, 2} );
+    //
+    // x_value
+    // n_interpolate = 3 is different from n_grid[1] = 2
+    vector<at::Tensor> x_value = {
+        torch::tensor( { 0.0, 1.0, 2.0 } ),
+        torch::tensor( { -5.0, 0.0, 4.0 } )
+    };
+    //
+    // y_value
+    at::Tensor y_value = interp2d(x_value, x_grid, y_grid);
+    at::Tensor check   = torch::tensor( {1.0, 3.0, 5.0} );
+    EXPECT_EQ( y_value.dim(), 1 );
+    EXPECT_TRUE( y_value.allclose( check ) );
+}
+//
+// single knot in dimension 1
+TEST(benchmarks_lib, interp2d_single_knot_1) {
+    //
+    // x_grid, y_grid
+    // y = 2 * x0
+    vector<at::Tensor> x_grid = {
+        torch::tensor( {0.0, 1.0, 4.0} ),
+        torch::tensor( {2.0} )
+    };
+    at::Tensor y_grid = torch::tensor( {0.0, 2.0, 8.0} ).view( {3, 1} );
+    //
+    // x_value
+    // n_interpolate = 2 is different from n_grid[0] = 3
+    vector<at::Tensor> x_value = {
+        torch::tensor( { 0.5, 2.5 } ),
+        torch::tensor( { 7.0, -1.0 } )
+    };
+    //
+    // y_value
+    at::Tensor y_value = interp2d(x_value, x_grid, y_grid);
+    at::Tensor check   = torch::tensor( {1.0, 5.0} );
     EXPECT_EQ( y_value.dim(), 1 );
     EXPECT_TRUE( y_value.allclose( check ) );
 }
