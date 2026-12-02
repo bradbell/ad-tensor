@@ -98,6 +98,11 @@ Let i_value be a valid index for x_value and y_value.
         f( x_grid[0][i+1], x_grid[1][j] )   = y_grid[i+1, j]
         f( x_grid[0][i+1], x_grid[1][j+1] ) = y_grid[i+1, j+1]
 
+Example
+*******
+{xrst_literal ,
+    BEGIN_EXAMPLE, END_EXAMPLE
+}
 
 {xrst_end interp2d}
 */
@@ -274,3 +279,4 @@ TEST(benchmarks_lib, interp2d) {
     EXPECT_EQ( y_value.dim(), 1 );
     EXPECT_TRUE( y_value.allclose( check ) );
 }
+// END_EXAMPLE

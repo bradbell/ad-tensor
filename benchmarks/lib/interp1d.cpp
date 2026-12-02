@@ -79,6 +79,12 @@ where g(x) is the linear function that satisfies the following conditions
     g( x_grid[i] )   = y_grid[i]
     g( x_grid[i+1] ) = y_grid[i+1]
 
+Example
+*******
+{xrst_literal ,
+    BEGIN_EXAMPLE, END_EXAMPLE
+}
+
 
 {xrst_end interp1d}
 */
@@ -213,3 +219,4 @@ TEST(benchmarks_lib, interp1d) {
     EXPECT_EQ( y_value.sizes(), x_value.sizes() );
     EXPECT_TRUE( y_value.equal( torch::tensor( {6.0, 6.0, 6.0} ) ) );
 }
+// END_EXAMPLE

@@ -11,18 +11,22 @@
 The Elapsed Time Utility
 ########################
 
+Include File
+************
+benchmarks/lib/elapsed_ms.hpp
+
 Syntax
 ******
-{xrst_code cpp}
-    #include "lib/elapsed.hpp"
+::
+
     ms = elapsed_ms();
-{xrst_code}
 
 Prototype
 *********
 {xrst_literal ,
     BEGIN_ELAPSED_MS, END_ELAPSED_MS
 }
+
 
 ms
 **
@@ -32,7 +36,6 @@ This value is unspecified for the first call to elapsed_ms by this thread.
 
 {xrst_end elapsed_ms}
 */
-// BEGIN_SETUP
 #include <chrono>
 //
 namespace {
