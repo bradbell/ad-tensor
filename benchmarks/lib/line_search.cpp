@@ -105,7 +105,7 @@ The quadratic approximation to f that interpolates these points is
     \\
     6 q(s)
         & = 6 f_0
-        ~ + ~ [ - 8 f_0 + 3 f_1 - f_3 ] s
+        ~ + ~ [ - 8 f_0 + 9 f_1 - f_3 ] s
         ~ + ~ [ 2 f_0  - 3 f_1 + f_3 ] s^2
     \\
     6 q^{(1)} (s)
