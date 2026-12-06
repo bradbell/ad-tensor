@@ -136,19 +136,28 @@ namespace {
 //
 template <class TensorType>
 TensorType interp2d(
-    const vector<TensorType>& x_value  ,
+    const TensorType&         x_value  ,
     const vector<TensorType>& x_grid   ,
     const TensorType&         y_grid   ) {
     //
-    assert( x_value.size() == 2 );
+    // x_value
+    assert( x_value.dim() == 2 );
+    assert( x_value.size(0) == 2 );
+    //
+    // x_grid, y_grid
     assert( x_grid.size() == 2 );
     assert( y_grid.dim() == 2 );
     for(size_t k = 0; k < 2; ++k) {
-        assert( x_value[k].dim() == 1 );
-        assert( x_value[k].size(0) == x_value[0].size(0) );
         assert( x_grid[k].dim() == 1 );
         assert( y_grid.size(k) == x_grid[k].size(0) );
     }
+    //
+    // x
+    vector<TensorType> x(2);
+    int64_t dim   = 0;
+    int64_t n_col = x_value.size(1);
+    x[0] = x_value.slice(dim, 0, 1).view( {n_col} ); // row 0
+    x[1] = x_value.slice(dim, 1, 2).view( {n_col} ); // row 1
     //
     // zero, one
     TensorType zero = TensorType( torch::tensor( 0 ) );
@@ -171,13 +180,13 @@ TensorType interp2d(
         if( n == 1 && k == 0) {
             int64_t n1 = x_grid[1].size(0);
             TensorType y_value =
-                interp1d(x_value[1], x_grid[1], y_grid.view( {n1} ) );
+                interp1d(x[1], x_grid[1], y_grid.view( {n1} ) );
             return y_value.view( {1, n1} );
         }
         if( n == 1 && k == 1) {
             int64_t n0 = x_grid[0].size(0);
             TensorType y_value =
-                interp1d(x_value[0], x_grid[0], y_grid.view( {n0} ) );
+                interp1d(x[0], x_grid[0], y_grid.view( {n0} ) );
             return y_value.view( {n0, 1} );
         }
         //
@@ -188,7 +197,7 @@ TensorType interp2d(
         bool out_int32   = false;
         bool right       = false;
         TensorType grid_index =
-            bucketize(x_value[k], x_grid[k], out_int32, right);
+            bucketize(x[k], x_grid[k], out_int32, right);
         //
         // grid_index_plus
         grid_index_plus[k]  = grid_index.clamp(one, n_m1);
@@ -202,10 +211,10 @@ TensorType interp2d(
         //
         // value_minus_grid, grid_minus_value
         value_minus_grid[k] =
-            ( x_value[k] - grid_minus ) / ( grid_plus - grid_minus );
+            ( x[k] - grid_minus ) / ( grid_plus - grid_minus );
         value_minus_grid[k] = value_minus_grid[k].clamp(zero, one);
         grid_minus_value[k] =
-            ( grid_plus - x_value[k] ) / ( grid_plus - grid_minus );
+            ( grid_plus - x[k] ) / ( grid_plus - grid_minus );
         grid_minus_value[k] = grid_minus_value[k].clamp(zero, one);
     }
     //
@@ -237,7 +246,7 @@ TensorType interp2d(
 }
 // BEGIN_INTERP2D_AT_TENSOR
 at::Tensor interp2d(
-    const vector<at::Tensor>& x_value ,
+    const at::Tensor&         x_value ,
     const vector<at::Tensor>& x_grid  ,
     const at::Tensor&         y_grid  )
 {   // END_INTERP2D_AT_TENSOR
@@ -245,7 +254,7 @@ at::Tensor interp2d(
 }
 // BEGIN_INTERP2D_ADTEN_T
 ad_tensor::adten_t interp2d(
-    const vector<ad_tensor::adten_t>& x_value ,
+    ad_tensor::adten_t&               x_value ,
     const vector<ad_tensor::adten_t>& x_grid  ,
     const ad_tensor::adten_t&         y_grid  )
 {   // END_INTERP2D_ADTEN_T
@@ -276,10 +285,10 @@ TEST(benchmarks_lib, interp2d) {
     } );
     //
     // x_value
-    vector<at::Tensor> x_value = {
-        torch::tensor( { 1.0, 3.0, 5.0 } ),
-        torch::tensor( { 2.0, 4.0, 5.0 } )
-    };
+    at::Tensor x_value = torch::tensor( {
+        { 1.0, 3.0, 5.0 },
+        { 2.0, 4.0, 5.0 }
+    } );
     //
     // ay_value
     at::Tensor y_value = interp2d(x_value, x_grid, y_grid);
