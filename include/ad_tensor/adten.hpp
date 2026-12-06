@@ -34,7 +34,8 @@ This returns the at:Tensor corresponding to this object.
 
 size, sizes, numel, defined
 ***************************
-For *fun* equals ``dim``, ``size``, ``sizes``, ``numel``, ``defined`` ,
+For *fun* equals
+``dim``, ``size``, ``sizes``, ``numel``, ``defined``, ``options`` ,
 return the result for the underlying at::Tensor.
 {xrst_literal ,
     BEGIN_DIM, END_DIM
@@ -42,6 +43,7 @@ return the result for the underlying at::Tensor.
     BEGIN_SHAPE, END_SHAPE
     BEGIN_NUMEL, END_NUMEL
     BEGIN_DEFINED, END_DEFINED
+    BEGIN_OPTIONS, END_OPTIONS
 }
 
 clone
@@ -285,6 +287,11 @@ public:
     bool defined(void) const
     // END_DEFINED
     {   return m_at_ten.defined(); }
+    //
+    // BEGIN_OPTIONS
+    at::TensorOptions options(void) const
+    // END_OPTIONS
+    {   return m_at_ten.options(); }
     //
     // BEGIN_CLONE
     adten_t clone(void) const

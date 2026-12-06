@@ -20,7 +20,7 @@ Syntax
 ******
 ::
 
-    y_value = interp1d(x_value, x_grid, y_grid)
+    y_value = interp2d(x_value, x_grid, y_grid)
 
 
 Prototype
@@ -139,6 +139,16 @@ TensorType interp2d(
     const vector<TensorType>& x_value  ,
     const vector<TensorType>& x_grid   ,
     const TensorType&         y_grid   ) {
+    //
+    assert( x_value.size() == 2 );
+    assert( x_grid.size() == 2 );
+    assert( y_grid.dim() == 2 );
+    for(size_t k = 0; k < 2; ++k) {
+        assert( x_value[k].dim() == 1 );
+        assert( x_value[k].size(0) == x_value[0].size(0) );
+        assert( x_grid[k].dim() == 1 );
+        assert( y_grid.size(k) == x_grid[k].size(0) );
+    }
     //
     // zero, one
     TensorType zero = TensorType( torch::tensor( 0 ) );
