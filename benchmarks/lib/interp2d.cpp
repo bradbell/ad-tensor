@@ -71,7 +71,7 @@ corresponding to the interpolant; i.e.,
     for ell = 0, ..., n_interpolate - 1
         y_value[ell] = f( x_value[0][ell], x_value[1][ell] )
 
-Let i_value be a valid index for x_value and y_value.
+Let ell be a valid index for x_value and y_value.
 
 #.  For k = 0, 1 define
     ::
@@ -82,13 +82,13 @@ Let i_value be a valid index for x_value and y_value.
 #.  let i and j be such that
     ::
 
-        x_grid[0][i] <= x_clamp[0][i_value] <= x_grid[0][i+1]
-        x_grid[1][j] <= x_clamp[1][i_value] <= x_grid[1][j+1]
+        x_grid[0][i] <= x_clamp[0][ell] <= x_grid[0][i+1]
+        x_grid[1][j] <= x_clamp[1][ell] <= x_grid[1][j+1]
 
     Then
     ::
 
-        y_value[i_value] = g( x_clamp[0][i_value] , x_clamp[1][i_value] )
+        y_value[ell] = g( x_clamp[0][ell] , x_clamp[1][ell] )
 
     where g(x) is the bilinear function that satisfies the following conditions
     ::
