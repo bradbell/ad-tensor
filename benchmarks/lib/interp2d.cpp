@@ -254,14 +254,15 @@ at::Tensor interp2d(
 }
 // BEGIN_INTERP2D_ADTEN_T
 ad_tensor::adten_t interp2d(
-    ad_tensor::adten_t&               x_value ,
+    const ad_tensor::adten_t&         x_value ,
     const vector<ad_tensor::adten_t>& x_grid  ,
     const ad_tensor::adten_t&         y_grid  )
 {   // END_INTERP2D_ADTEN_T
     return interp2d<ad_tensor::adten_t>(x_value, x_grid, y_grid);
 }
+//
 // BEGIN_EXAMPLE
-TEST(benchmarks_lib, interp2d) {
+TEST(benchmarks_lib, interp2d_example) {
     //
     // y_fun
     // This function is bilinear for 1.0 <= x0
@@ -299,3 +300,92 @@ TEST(benchmarks_lib, interp2d) {
     EXPECT_TRUE( y_value.allclose( check ) );
 }
 // END_EXAMPLE
+//
+TEST(benchmarks_lib, interp2d_test) {
+    //
+    // x_grid
+    vector<at::Tensor> x_grid = {
+        torch::tensor( {0.0, 1.0, 2.0} ),
+        torch::tensor( {3.0, 4.0, 5.0} )
+    };
+    //
+    // y_grid
+    // y_grid[i, j] = x_grid[0][i] * x_grid[1][j]
+    at::Tensor y_grid = torch::tensor( {
+        {0.0, 0.0,  0.0},
+        {3.0, 4.0,  5.0},
+        {6.0, 8.0, 10.0},
+    } );
+    //
+    // x_value
+    at::Tensor x_value = torch::tensor( {
+        {0.25,  .75},
+        {3.25, 3.75},
+    } );
+    //
+    // y_check
+    double check_0 = (
+        y_grid[0][0] * .75 * .75 + y_grid[0][1] * .75 * .25 +
+        y_grid[1][0] * .25 * .75 + y_grid[1][1] * .25 * .25
+    ).item<double>();
+    double check_1 = (
+        y_grid[0][0] * .25 * .25 + y_grid[0][1] * .25 * .75 +
+        y_grid[1][0] * .75 * .25 + y_grid[1][1] * .75 * .75
+    ).item<double>();
+    at::Tensor y_check = torch::tensor( {check_0, check_1} );
+    //
+    // v
+    vector<at::Tensor> v = { y_grid };
+    //
+    // f
+    vector<adten_t> av      = ad_tensor::adten_t::start_recording(v);
+    adten_t ay_grid         = av[0];
+    vector<adten_t> ax_grid = { adten_t(x_grid[0]), adten_t(x_grid[1]) };
+    adten_t ax_value        = adten_t(x_value);
+    adten_t ay_value        = interp2d(ax_value, ax_grid, ay_grid);
+    vector<adten_t> ar      = { ay_value };
+    ad_tensor::adfn_t f     = ad_tensor::adten_t::stop_recording(ar, "f");
+    //
+    // y_value
+    vector<at::Tensor> v_all   = f.forward_var(v);
+    vector<at::Tensor> r       = f.get_range(v_all);
+    const at::Tensor&  y_value = r[0];
+    EXPECT_TRUE( y_value.allclose( y_check ) );
+    //
+    // dy_value
+    at::Tensor dy_grid = torch::tensor( {
+        {1.0, 2.0, 3.0},
+        {4.0, 5.0, 6.0},
+        {7.0, 8.0, 9.0},
+    } );
+    vector<at::Tensor> dv       = { dy_grid };
+    vector<at::Tensor> dr       = f.forward_der(dv, v_all);
+    at::Tensor         dy_value = dr[0];
+    check_0 = 1.0 * .75 * .75 + 2.0 * .75 * .25
+            + 4.0 * .25 * .75 + 5.0 * .25 * .25;
+    check_1 = 1.0 * .25 * .25 + 2.0 * .25 * .75
+            + 4.0 * .75 * .25 + 5.0 * .75 * .75;
+    at::Tensor dy_check = torch::tensor( {check_0, check_1} );
+    EXPECT_TRUE( dy_value.allclose( dy_check ) );
+    /*
+    TODO: need accumulate option on index_put for reverse mode index to work
+    //
+    // dy_grid
+    dy_value   = torch::tensor( {1.0, 2.0} );
+    dr         = { dy_value };
+    dv         = f.reverse_der(dr, v_all);
+    dy_grid    = dv[0];
+    double check_00 = 1.0 * .75 * .75 + 2.0 * .25 * .25;
+    double check_01 = 1.0 * .75 * .25 + 2.0 * .25 * .75;
+    double check_10 = 1.0 * .25 * .75 + 2.0 * .75 * .25;
+    double check_11 = 1.0 * .25 * .25 + 2.0 * .75 * .75;
+    dy_check = torch::tensor( {
+        {check_00, check_01, 0.0},
+        {check_10, check_11, 0.0},
+        {0.0,      0.0,      0.0}
+    } );
+    std::cout << "dy_grid = \n" << dy_grid << "\n";
+    std::cout << "dy_check = \n" << dy_check << "\n";
+    EXPECT_TRUE( dy_grid.allclose( dy_check ) );
+    */
+}

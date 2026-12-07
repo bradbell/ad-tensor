@@ -21,6 +21,7 @@ Contents
     benchmarks/fit_poly.cpp
     benchmarks/multi_normal.cpp
     benchmarks/smooth_spline.cpp
+    benchmarks/fit_2dim.cpp
 }
 
 Tutorial
@@ -91,6 +92,7 @@ add_subdirectory(lib)
 #
 # BEGIN_SORT_THIS_LINE_PLUS_2
 add_executable(benchmarks
+    fit_2dim.cpp
     fit_poly.cpp
     multi_normal.cpp
     smooth_spline.cpp
