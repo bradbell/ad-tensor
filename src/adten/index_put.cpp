@@ -5,28 +5,32 @@
 /*
 {xrst_begin adten_index_put usr}
 {xrst_spell
-    numel
     elem
 }
 
-Replacing Some Elements of a Tensor
-###################################
+Replace or Add to Some Elements of a Tensor
+###########################################
+
+TODO
+****
+The accumulate = true case is not yet tested and may not work properly.
 
 Syntax
 ******
 {xrst_code cpp}
-    after = before.index_put(index_vec, replace)
+    after = before.index_put(index_vec, change, accumulate)
 {xrst_code}
 
 Prototype
 *********
 {xrst_literal ,
+    include/ad_tensor/adten.hpp
     BEGIN_INDEX_PUT, END_INDEX_PUT
 }
 
 before
 ******
-is the initial tensor before replacing some element values
+is the initial tensor before changing some of its element values.
 We use n_dim for the number of dimensions in before; i.e.
 
     n_dim = before.dim()
@@ -35,26 +39,34 @@ We use n_dim for the number of dimensions in before; i.e.
 index_vec
 *********
 Is a vector with size n_dim that specifies where in before
-the replacement values are assigned.
+the changes are applied.
 Each tensor in index_vec must be one dimensional and
-have the same number of elements which we denote by n_elem.
+have the same number of elements which we denote by n_elem; i.e.,
+for i = 0, n_dim - 1
 
-replace
-*******
-is a one dimensional tensor that specifies the replacement values.
+    n_elem = index_vec[i].size(0)
+
+change
+******
+is a one dimensional tensor that specifies the change of the values.
 It has with n_elem elements; i.e.,
 {xrst_code cpp}
-    n_elem = replace.numel()
+    n_elem = change.size(0)
 {xrst_code}
+
+accumulate
+**********
+If accumulate is true (false), OP below is += (=).
 
 after
 *****
 This tensor has he same shape as the before tensor.
+
 The value of after is described by the following pseudo code:
 {xrst_code cpp}
     after = before;
     for(j = 0; j < n_elem; ++j) {
-        after[ index[0][j], ... , index[n_dim-1][j] ] = replace[j]
+        after[ index[0][j], ... , index[n_dim-1][j] ] += change[j]
     }
 {xrst_code}
 
@@ -98,11 +110,12 @@ the following is added to the parameter (variable) acyclic graph:
 
     arg_index, arg_value, arg_type
     start + 0, before tensor index,               before AD type
-    start + 1, replace tensor index,              replace AD type
-    start + 2, size of index_vec (n_dim)          none
-    start + 3, index_vec[0] index,                index_vec[0] AD type
+    start + 1, change tensor index,               change AD type
+    start + 2, accumulate,                        none
+    start + 3, size of index_vec (n_dim)          none
+    start + 4, index_vec[0] index,                index_vec[0] AD type
     ..., ..., ...
-    start + 2 + n_dim, index_vec[n_dim-1] index,  index_vec[n_dim-1] AD type
+    start + 3 + n_dim, index_vec[n_dim-1] index,  index_vec[n_dim-1] AD type
 
 where start is the length of arg_value and arg_type before this call to
 ``adten_t::binary``,
@@ -119,8 +132,9 @@ namespace ad_tensor { // Begin ad_tensor::dev
 //
 // BEGIN_INDEX_PUT  BEGIN_DEV_INDEX_PUT
 adten_t adten_t::index_put(
-    const vector<adten_t>& index_vec ,
-    const adten_t&         replace
+    const vector<adten_t>& index_vec  ,
+    const adten_t&         change     ,
+    bool                   accumulate
 ) const
 {   // END_INDEX_PUT END_DEV_INDEX_PUT
     //
@@ -133,7 +147,7 @@ adten_t adten_t::index_put(
         index_list.push_back( index.m_at_ten );
     }
     at::Tensor res_tensor =
-        before.m_at_ten.index_put(index_list, replace.m_at_ten);
+        before.m_at_ten.index_put(index_list, change.m_at_ten, accumulate);
     //
     // n_dim
     size_t n_dim = size_t( before.dim() );
@@ -150,28 +164,28 @@ adten_t adten_t::index_put(
     dev::user_assert( before.m_tape_id == tape.m_tape_id ,
         "index_put: Tape for before is not tape that is recording"
     );
-    dev::user_assert( replace.m_tape_id == tape.m_tape_id ,
-        "index_put: Tape for replace is not tape that is recording"
+    dev::user_assert( change.m_tape_id == tape.m_tape_id ,
+        "index_put: Tape for change is not tape that is recording"
     );
     dev::user_assert( index_vec.size() == n_dim ,
         "index_put: size of index_vec not equal number of dimensions in before"
     );
-    dev::user_assert( replace.dim() == 1,
-        "index_put: replace is not one dimensional"
+    dev::user_assert( change.dim() == 1,
+        "index_put: change is not one dimensional"
     );
     for(size_t i = 0; i < n_dim; ++i) {
         dev::user_assert( index_vec[i].dim() == 1,
             "index: a tensor in index_vec is not one dimensional"
         );
-        dev::user_assert( index_vec[i].numel() == replace.numel() ,
+        dev::user_assert( index_vec[i].numel() == change.numel() ,
             "index: one of the tensors in index_vec has a different "
-            "number of elements than replace"
+            "number of elements than change"
         );
     }
 #endif
     //
     // res_vitype
-    vitype_t res_vitype = std::max( before.m_vitype, replace.m_vitype );
+    vitype_t res_vitype = std::max( before.m_vitype, change.m_vitype );
     for( const adten_t& index : index_vec ) {
         res_vitype = std::max( res_vitype, index.m_vitype );
     }
@@ -207,14 +221,18 @@ adten_t adten_t::index_put(
         agraph->m_arg_type.push_back( before.m_vitype );
         //
         // start + 1
-        agraph->m_arg_value.push_back( replace.m_index );
-        agraph->m_arg_type.push_back( replace.m_vitype );
+        agraph->m_arg_value.push_back( change.m_index );
+        agraph->m_arg_type.push_back( change.m_vitype );
         //
         // start + 2
+        agraph->m_arg_value.push_back( size_t(accumulate) );
+        agraph->m_arg_type.push_back( vitype_t::none );
+        //
+        // start + 3
         agraph->m_arg_value.push_back( n_dim );
         agraph->m_arg_type.push_back( vitype_t::none );
         //
-        // start + 3 + i
+        // start + 4 + i
         for (const adten_t& index : index_vec ) {
             agraph->m_arg_value.push_back( index.m_index );
             agraph->m_arg_type.push_back( index.m_vitype );
@@ -224,24 +242,26 @@ adten_t adten_t::index_put(
 }
 //
 adten_t index_put(
-    const adten_t&          before    ,
-    const vector<adten_t>&  index_vec ,
-    const adten_t&          replace   ) {
-    return before.index( index_vec );
+    const adten_t&          before     ,
+    const vector<adten_t>&  index_vec  ,
+    const adten_t&          change     ,
+    bool                    accumulate ) {
+    return before.index_put( index_vec, change, accumulate );
 }
 //
 // Should we remove the need below to copy the index_vec buy having separate
 // implementations of index for at::Tensor and adten_t in index_op.cpp ?
 // This would eliminate the ad_tenor::index functions.
 at::Tensor index_put(
-    const at::Tensor&         before    ,
-    const vector<at::Tensor>& index_vec ,
-    const at::Tensor&         replace   ) {
+    const at::Tensor&         before     ,
+    const vector<at::Tensor>& index_vec  ,
+    const at::Tensor&         change     ,
+    bool                      accumulate ) {
     c10::List< std::optional<at::Tensor> > index_list;
     for( const at::Tensor& index : index_vec ) {
         index_list.push_back( index );
     }
-    return before.index_put( index_list, replace );
+    return before.index_put( index_list, change, accumulate);
 };
 // ---------------------------------------------------------------------------
 } // End ad_tensor

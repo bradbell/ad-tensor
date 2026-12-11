@@ -16,37 +16,37 @@ TEST(tests_adten, index_put)  {
     at::Tensor before;
     before = torch::tensor( { {1.0, 2.0}, {3.0, 4.0} } );
     //
-    // replace
-    at::Tensor replace;
-    replace = torch::tensor( { 0.0 } );
+    // change
+    at::Tensor change;
+    change = torch::tensor( { 0.0 } );
     //
     // index_vec
     at::Tensor row_index  = torch::tensor( {0} );
     at::Tensor col_index  = torch::tensor( {1} );
     //
     // x
-    vector<at::Tensor> x = {before, replace};
+    vector<at::Tensor> x = {before, change};
     //
     // ax
     vector<adten_t> ax = adten_t::start_recording(x);
     //
     // a_after
-    adten_t& abefore    = ax[0];
-    adten_t& areplace   = ax[1];
+    adten_t& abefore   = ax[0];
+    adten_t& achange   = ax[1];
     adten_t  arow_index = adten_t(row_index);
     adten_t  acol_index = adten_t(col_index);
     vector<adten_t> aindex_vec = {arow_index, acol_index};
-    adten_t a_after    = abefore.index_put(aindex_vec, areplace);
+    adten_t a_after    = abefore.index_put(aindex_vec, achange);
     //
     // ay
     vector<adten_t> ay = { a_after };
     //
-    // f(before, replace) = before.index_put(index_vec, replace)
+    // f(before, change) = before.index_put(index_vec, change)
     adfn_t f = adten_t::stop_recording(ay, "f");
     //
-    // replace
-    replace = torch::tensor( {5.0} );
-    x[1]    = replace;
+    // change
+    change = torch::tensor( {5.0} );
+    x[1]    = change;
     //
     // var_all
     vector<at::Tensor> var_all = f.forward_var(x);
@@ -58,9 +58,9 @@ TEST(tests_adten, index_put)  {
     EXPECT_TRUE( equal );
     //
     // dx
-    at::Tensor         dbefore    = torch::tensor( {{6.0, 7.0}, {8.0, 9.0} } );
-    at::Tensor         dreplace   = torch::tensor( { 10.0 } );
-    vector<at::Tensor> dx         = {dbefore, dreplace};
+    at::Tensor         dbefore   = torch::tensor( {{6.0, 7.0}, {8.0, 9.0} } );
+    at::Tensor         dchange   = torch::tensor( { 10.0 } );
+    vector<at::Tensor> dx         = {dbefore, dchange};
     //
     // dy
     vector<at::Tensor> dy = f.forward_der(dx, var_all);
@@ -71,12 +71,12 @@ TEST(tests_adten, index_put)  {
     at::Tensor  dafter  = torch::tensor( {{6.0, 7.0}, {8.0, 9.0} } );
     dy                  = {dafter};
     //
-    // dbefore, dreplace
+    // dbefore, dchange
     dx       = f.reverse_der(dy, var_all);
     dbefore  = dx[0];
-    dreplace = dx[1];
+    dchange = dx[1];
     equal    = dbefore.equal( torch::tensor( { {6.0, 0.0}, {8.0, 9.0} } ) );
     EXPECT_TRUE( equal );
-    EXPECT_EQ( dreplace.item<double>(), 7.0 );
+    EXPECT_EQ( dchange.item<double>(), 7.0 );
 }
 // END_CPP

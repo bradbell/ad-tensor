@@ -18,36 +18,36 @@ TEST(examples_adten, index_put)  {
     at::Tensor before;
     before = torch::tensor( { {1.0, 2.0}, {3.0, 4.0} } );
     //
-    // replace
-    at::Tensor replace;
-    replace = torch::tensor( { 0.0 } );
+    // change
+    at::Tensor change;
+    change = torch::tensor( { 0.0 } );
     //
     // row_index, col_index
     at::Tensor  row_index  = torch::tensor( {0} );
     at::Tensor  col_index  = torch::tensor( {1} );
     //
     // x
-    vector<at::Tensor> x = {before, replace};
+    vector<at::Tensor> x = {before, change};
     //
     // ax
     vector<adten_t> ax = adten_t::start_recording(x);
     //
     // a_after
-    adten_t& abefore   =  ax[0];
-    adten_t& areplace   = ax[1];
+    adten_t& abefore   = ax[0];
+    adten_t& achange   = ax[1];
     adten_t  arow_index = adten_t(row_index);
     adten_t  acol_index = adten_t(col_index);
-    adten_t a_after = abefore.index_put({arow_index, acol_index}, areplace);
+    adten_t a_after = abefore.index_put({arow_index, acol_index}, achange);
     //
     // ay
     vector<adten_t> ay = { a_after };
     //
-    // f(before, replace) = before.index_put({row_index, col_index}, replace)
+    // f(before, change) = before.index_put({row_index, col_index}, change)
     adfn_t f = adten_t::stop_recording(ay, "f");
     //
-    // replace
-    replace = torch::tensor( {5.0} );
-    x[1]    = replace;
+    // change
+    change = torch::tensor( {5.0} );
+    x[1]    = change;
     //
     // var_all
     vector<at::Tensor> var_all = f.forward_var(x);

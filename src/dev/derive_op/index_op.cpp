@@ -225,17 +225,27 @@ void index_op_t<TensorType>::reverse_der(
     );
     size_t from_index  = agraph.m_arg_value[arg_start];
     //
-    // extract_der
+    // rev_der[from_index]
     TensorType extract_der = rev_der[op_index];
-    auto       options     = extract_der.options();
-    TensorType zeros       = TensorType( torch::zeros( from_shape, options ) );
-    extract_der            = index_put(zeros, index_vec, extract_der);
-    //
-    // rev_der[from_index] += extract_der
-    c10::IntArrayRef shape = var_all[from_index].sizes();
-    plus_equal(
-        rev_der[from_index], shape, extract_der
-    );
+    if( not_defined( rev_der[from_index] ) ) {
+        auto options     = extract_der.options();
+        TensorType zeros = TensorType( torch::zeros( from_shape, options ) );
+        bool accumulate  = false;
+        extract_der            = index_put(
+            zeros, index_vec, extract_der, accumulate
+        );
+        //
+        // rev_der[from_index] += extract_der
+        c10::IntArrayRef shape = var_all[from_index].sizes();
+        plus_equal(
+            rev_der[from_index], shape, extract_der
+        );
+    } else {
+        bool accumulate     = true;
+        rev_der[from_index] = index_put(
+            rev_der[from_index], index_vec, extract_der, accumulate
+        );
+    }
 }
 template void index_op_t<at::Tensor>::reverse_der(
     size_t                       op_index    ,

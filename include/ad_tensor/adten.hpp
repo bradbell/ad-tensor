@@ -401,11 +401,13 @@ public:
         const vector<adten_t>& index_vec
     ) const;
     //
-    // index_put
+    // BEGIN_INDEX_PUT
     adten_t index_put(
-        const vector<adten_t>& index_vec ,
-        const adten_t&         replace
+        const vector<adten_t>& index_vec  ,
+        const adten_t&         replace    ,
+        bool                   accumulate = false
     ) const;
+    // END_INDEX_PUT
     //
     // matmul
     adten_t matmul(const adten_t& rhs) const;
@@ -547,14 +549,16 @@ namespace ad_tensor {
     // START_DEV_INDEX_PUT
     // ad_tensor::index_put
     adten_t index_put(
-        const adten_t&            input     ,
-        const vector<adten_t>&    index_vec ,
-        const adten_t&            replace
+        const adten_t&            input      ,
+        const vector<adten_t>&    index_vec  ,
+        const adten_t&            replace    ,
+        bool                      accumulate
     );
     at::Tensor index_put(
-        const at::Tensor&         input     ,
-        const vector<at::Tensor>& index_vec ,
-        const at::Tensor&         replace
+        const at::Tensor&         input      ,
+        const vector<at::Tensor>& index_vec  ,
+        const at::Tensor&         replace    ,
+        bool                      accumulate
     );
     // STOP_DEV_INDEX_PUT
     //
