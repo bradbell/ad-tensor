@@ -192,9 +192,9 @@ ad_tensor::adten_t interp1d(
 {   // END_INTERP1D_ADTEN_T
     return interp1d<ad_tensor::adten_t>(x_value, x_grid, y_grid);
 }
-
+//
 // BEGIN_EXAMPLE
-TEST(benchmarks_lib, interp1d) {
+TEST(benchmarks_lib, interp1d_example) {
     //
     // adten
     using ad_tensor::adten_t;
@@ -220,3 +220,52 @@ TEST(benchmarks_lib, interp1d) {
     EXPECT_TRUE( y_value.equal( torch::tensor( {6.0, 6.0, 6.0} ) ) );
 }
 // END_EXAMPLE
+//
+TEST(benchmarks_lib, interp1d_test) {
+    //
+    // adten
+    //
+    // x_grid, y_grid, x_value
+    at::Tensor x_grid  = torch::tensor( {0.0, 1.0} );
+    at::Tensor y_grid  = torch::tensor( {2.0, 3.0} );
+    at::Tensor x_value = torch::tensor( {0.25} );
+    //
+    // check
+    double check = (y_grid[1] * .25 + y_grid[0] * .75).item<double>();
+    //
+    // v
+    vector<at::Tensor> v = { y_grid };
+    //
+    // f
+    vector<adten_t> av      = ad_tensor::adten_t::start_recording(v);
+    adten_t ay_grid         = av[0];
+    adten_t ax_grid         = adten_t(x_grid);
+    adten_t ax_value        = adten_t(x_value);
+    adten_t ay_value        = interp1d(ax_value, ax_grid, ay_grid);
+    vector<adten_t> ar      = { ay_value };
+    ad_tensor::adfn_t f     = ad_tensor::adten_t::stop_recording(ar, "f");
+    //
+    // y_value
+    vector<at::Tensor> v_all   = f.forward_var(v);
+    vector<at::Tensor> r       = f.get_range(v_all);
+    const at::Tensor&  y_value = r[0];
+    EXPECT_EQ(y_value.item<double>(), check);
+    //
+    // dy_value
+    at::Tensor         dy_grid  = torch::tensor( {4.0, 5.0} );
+    vector<at::Tensor> dv       = { dy_grid };
+    vector<at::Tensor> dr       = f.forward_der(dv, v_all);
+    at::Tensor         dy_value = dr[0];
+    check = (dy_grid[1] * .25 + dy_grid[0] * .75).item<double>();
+    EXPECT_EQ(dy_value.item<double>(), check);
+    //
+    // dy_grid
+    dy_value = torch::tensor( {6.0} );
+    dr       = { dy_value };
+    dv       = f.reverse_der(dr, v_all);
+    dy_grid  = dv[0];
+    double check_0      = (dy_value[0] * .75).item<double>();
+    double check_1      = (dy_value[0] * .25).item<double>();
+    at::Tensor dy_check = torch::tensor( { check_0, check_1 } );
+    EXPECT_TRUE( dy_grid.allclose( dy_check ) );
+}
