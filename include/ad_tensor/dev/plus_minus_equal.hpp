@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------------------
 #include <torch/torch.h>
 #include <ad_tensor/defined.hpp>
+#include <ad_tensor/dev/to_string.hpp>
 //
 /*
 {xrst_begin plus_minus_equal dev}
@@ -67,7 +68,7 @@ namespace ad_tensor { namespace dev {
                 target = rhs.clone();
             } else {
                 target += rhs;
-                }
+            }
         } else {
             TensorType compress = rhs.sum(dim);
             if( not_defined(target) ) {
@@ -76,7 +77,7 @@ namespace ad_tensor { namespace dev {
                 target += compress;
             }
         }
-        assert( not_defined(target) || target.sizes() == shape );
+        assert( target.sizes() == shape );
     }
 // BEGIN_MINUS_EQUAL
     template <class TensorType> void inline minus_equal(

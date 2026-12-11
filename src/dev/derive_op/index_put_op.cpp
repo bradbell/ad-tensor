@@ -305,13 +305,15 @@ void index_put_op_t<TensorType>::reverse_der(
         plus_equal(
             rev_der[before_index], shape, rev_der[op_index]
         );
-        //
-        // rev_der[before_index] -= change_der
-        TensorType zeros  = TensorType( torch::zeros( before_shape ) );
-        change_der        = index_put(zeros, index_vec, change_der, accumulate);
-        minus_equal(
-            rev_der[before_index], before_shape, change_der
-        );
+        if( ! accumulate ) {
+            //
+            // rev_der[before_index] -= change_der
+            TensorType zeros  = TensorType( torch::zeros( before_shape ) );
+            change_der  = index_put(zeros, index_vec, change_der, accumulate);
+            minus_equal(
+                rev_der[before_index], before_shape, change_der
+            );
+        }
     }
 }
 template void index_put_op_t<at::Tensor>::reverse_der(

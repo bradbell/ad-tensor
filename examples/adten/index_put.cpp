@@ -33,11 +33,18 @@ TEST(examples_adten, index_put)  {
     vector<adten_t> ax = adten_t::start_recording(x);
     //
     // a_after
-    adten_t& abefore   = ax[0];
-    adten_t& achange   = ax[1];
+    adten_t& abefore    = ax[0];
+    adten_t& achange    = ax[1];
     adten_t  arow_index = adten_t(row_index);
     adten_t  acol_index = adten_t(col_index);
-    adten_t a_after = abefore.index_put({arow_index, acol_index}, achange);
+    bool     accumulate = false;
+    adten_t a_after = abefore.index_put(
+            {arow_index, acol_index}, achange, accumulate
+    );
+    accumulate  = true;
+    a_after     = a_after.index_put(
+            {arow_index, acol_index}, achange, accumulate
+    );
     //
     // ay
     vector<adten_t> ay = { a_after };
@@ -55,7 +62,7 @@ TEST(examples_adten, index_put)  {
     // y
     vector<at::Tensor> y = f.get_range(var_all);
     //
-    bool equal = y[0].equal( torch::tensor( { {1.0, 5.0}, {3.0, 4.0} } ) );
+    bool equal = y[0].equal( torch::tensor( { {1.0, 10.0}, {3.0, 4.0} } ) );
     EXPECT_TRUE( equal );
 }
 // END_CPP
