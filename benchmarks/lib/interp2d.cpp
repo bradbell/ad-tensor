@@ -291,7 +291,7 @@ TEST(benchmarks_lib, interp2d_example) {
         { 2.0, 4.0, 5.0 }
     } );
     //
-    // ay_value
+    // y_value
     at::Tensor y_value = interp2d(x_value, x_grid, y_grid);
     at::Tensor check   = torch::tensor({
         y_fun(1.0, 2.0), y_fun(3.0, 4.0), y_fun(4.0, 4.0)
@@ -367,8 +367,6 @@ TEST(benchmarks_lib, interp2d_test) {
             + 4.0 * .75 * .25 + 5.0 * .75 * .75;
     at::Tensor dy_check = torch::tensor( {check_0, check_1} );
     EXPECT_TRUE( dy_value.allclose( dy_check ) );
-    /*
-    TODO: need accumulate option on index_put for reverse mode index to work
     //
     // dy_grid
     dy_value   = torch::tensor( {1.0, 2.0} );
@@ -387,5 +385,4 @@ TEST(benchmarks_lib, interp2d_test) {
     std::cout << "dy_grid = \n" << dy_grid << "\n";
     std::cout << "dy_check = \n" << dy_check << "\n";
     EXPECT_TRUE( dy_grid.allclose( dy_check ) );
-    */
 }

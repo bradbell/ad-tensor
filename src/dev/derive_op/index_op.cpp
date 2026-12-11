@@ -230,7 +230,7 @@ void index_op_t<TensorType>::reverse_der(
     if( not_defined( rev_der[from_index] ) ) {
         auto options     = extract_der.options();
         TensorType zeros = TensorType( torch::zeros( from_shape, options ) );
-        bool accumulate  = false;
+        bool accumulate  = true;
         extract_der            = index_put(
             zeros, index_vec, extract_der, accumulate
         );
