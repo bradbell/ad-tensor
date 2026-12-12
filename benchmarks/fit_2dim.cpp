@@ -14,10 +14,6 @@
 Fitting A Polynomial Benchmark
 ##############################
 
-Under Construction
-******************
-This is not yet a working benchmark.
-
 Loss Function
 *************
 Let :math:`a \in \mathbf{R}^{na}` and :math:`b \in \mathbf{R}^{nb}`
@@ -114,31 +110,29 @@ namespace {
     const double expected_relative_loss = 1e-3;
     //
     // learning_rate, number_learning_steps
-    const double learning_rate         = 1e-3;
-    const size_t number_learning_steps = 5000;
+    const double learning_rate         = 1.0;
+    const size_t number_learning_steps = 1000;
     //
     // options
     auto options = at::TensorOptions().dtype(torch::kFloat64);
     //
     // x_grid
     vector<at::Tensor> get_x_grid(void) {
-        double  pi =  3.1415926535897932;
-        int64_t na = 2;
-        int64_t nb = 2;
+        int64_t na = 20;
+        int64_t nb = na / 2;
         vector<at::Tensor> x_grid;
-        x_grid.push_back(  torch::linspace(-pi, pi, na, options) );
-        x_grid.push_back(  torch::linspace(-pi, pi, nb, options) );
+        x_grid.push_back(  torch::linspace(-1.0, 1.0, na, options) );
+        x_grid.push_back(  torch::linspace(-1.0, 1.0, nb, options) );
         return x_grid;
     }
     vector<at::Tensor> x_grid = get_x_grid();
     //
     // x_data, y_data
     std::tuple<at::Tensor, at::Tensor> get_data(void) {
-        int64_t nd = 2;
-        int64_t ne = 2;
-        double  pi =  3.1415926535897932;
-        at::Tensor grid_0 = torch::linspace(-pi, pi, nd, options);
-        at::Tensor grid_1 = torch::linspace(-pi, pi, ne, options);
+        int64_t nd = 40;
+        int64_t ne = nd / 2;
+        at::Tensor grid_0 = torch::linspace(-1.0, 1.0, nd, options);
+        at::Tensor grid_1 = torch::linspace(-1.0, 1.0, ne, options);
         grid_0 = grid_0.view( {nd, 1} ).expand( {nd, ne} ).reshape( {nd*ne} );
         grid_1 = grid_1.view( {1, ne} ).expand( {nd, ne} ).reshape( {nd*ne} );
         //
@@ -196,8 +190,6 @@ namespace {
     at::Tensor initial_grad = initial_autograd();
 }
 // END_SETUP
-#if 0
-TODO: Get the tests below to work
 //
 // BEGIN_AUTOGRAD
 TEST(benchmarks_fit_2dim, autograd) {
@@ -216,19 +208,11 @@ TEST(benchmarks_fit_2dim, autograd) {
         torch::Tensor loss_t = loss(y_grid);
         loss_t.backward();
         //
-        if( t % 100 == 0 ) {
-            assert( y_grid.dtype() == torch::kFloat64 );
-            double loss_value = loss_t.item<double>();
-            double loss_grad  =
-                torch::linalg_norm( y_grid.grad() ).item<double>();
-            constexpr const char* fmt = "loss_value = {}, loss_grad = {}\n";
-            std::cout << std::format(fmt, loss_value, loss_grad);
-        }
-        //
         // y_grid
         {   torch::NoGradGuard no_grad;
             //
             y_grid -= learning_rate * y_grid.grad();
+            y_grid.grad().zero_();
         }
     }
     //
@@ -274,8 +258,6 @@ TEST(benchmarks_fit_2dim, ad_tensor) {
         //
         // check initial gradient
         if( t == 0 ) {
-            std::cout << "initial_grad = \n" << initial_grad << "\n";
-            std::cout << "grad[0] = \n" << grad[0] << "\n";
             EXPECT_TRUE( grad[0].allclose( initial_grad ) );
         }
         //
@@ -297,31 +279,24 @@ TEST(benchmarks_fit_2dim, ad_tensor) {
 // BEGIN_RECORD_GRADIENT
 TEST(benchmarks_fit_2dim, record_gradient) {
     //
-    // c
-    vector<at::Tensor> c;
-    for(size_t j = 0; j < number_coefficients; ++j) {
-        c.push_back( initial_c[j].clone() );
-    }
+    // y_grid
+    vector<at::Tensor> y_grid = { initial_y_grid() };
     //
-    // ac
-    vector<adten_t> ac = adten_t::start_recording(c);
-    //
-    // agrid, adata
-    adten_t agrid(grid);
-    adten_t adata(data);
+    // ay_grid
+    vector<adten_t> ay_grid = adten_t::start_recording(y_grid);
     //
     // f_loss
-    vector<adten_t> aloss = { loss(ac, agrid, adata) };
+    vector<adten_t> aloss = { loss(ay_grid[0]) };
     adfn_t f_loss = adten_t::stop_recording(aloss, "f_loss");
     //
-    // ac
-    ac = adten_t::start_recording(c);
+    // ay_grid
+    ay_grid = adten_t::start_recording(y_grid);
     //
     // adloss
     vector<adten_t> adloss = { adten_t( torch::tensor(1.0) ) };
     //
     // avar_all
-    vector<adten_t> avar_all = f_loss.forward_var(ac);
+    vector<adten_t> avar_all = f_loss.forward_var(ay_grid);
     //
     // agrad
     vector<adten_t> agrad  = f_loss.reverse_der(adloss, avar_all);
@@ -334,26 +309,22 @@ TEST(benchmarks_fit_2dim, record_gradient) {
     elapsed_ms();
     //
     // initial_loss, t
-    double initial_loss      = loss(c, grid, data).item<double>();
+    double initial_loss = loss(y_grid[0]).item<double>();
     for(size_t t = 0; t < number_learning_steps; ++t) {
         //
         // var_all
-        vector<at::Tensor> var_all = f_grad.forward_var(c);
+        vector<at::Tensor> var_all = f_grad.forward_var(y_grid);
         //
         // grad
         vector<at::Tensor> grad  = f_grad.get_range(var_all);
         //
         // check initial gradient
         if( t == 0 ) {
-            for(size_t j = 0; j < number_coefficients; ++j) {
-                EXPECT_TRUE( grad[j].allclose( initial_grad[j] ) );
-            }
+            EXPECT_TRUE( grad[0].allclose( initial_grad ) );
         }
         //
-        // c
-        for(size_t j = 0; j < number_coefficients; ++j) {
-            c[j] -= learning_rate * grad[j];
-        }
+        // y_grid
+        y_grid[0] -= learning_rate * grad[0];
     }
     //
     // learn_ms
@@ -362,7 +333,7 @@ TEST(benchmarks_fit_2dim, record_gradient) {
     // std::cout << "fit_2dim_record_gradient learn_ms = " << learn_ms << "\n";
     //
     // relative_loss
-    double relative_loss = loss(c, grid, data).item<double>() / initial_loss;
+    double relative_loss = loss(y_grid[0]).item<double>() / initial_loss;
     EXPECT_LT(relative_loss, expected_relative_loss);
 }
 // END_RECORD_GRADIENT
@@ -375,31 +346,24 @@ TEST(benchmarks_fit_2dim, plugin) {
     namespace fs     = std::filesystem;
     namespace plugin = ad_tensor::plugin;
     //
-    // c
-    vector<at::Tensor> c;
-    for(size_t j = 0; j < number_coefficients; ++j) {
-        c.push_back( initial_c[j].clone() );
-    }
+    // y_grid
+    vector<at::Tensor> y_grid = { initial_y_grid() };
     //
-    // ac
-    vector<adten_t> ac = adten_t::start_recording(c);
-    //
-    // agrid, adata
-    adten_t agrid(grid);
-    adten_t adata(data);
+    // ay_grid
+    vector<adten_t> ay_grid = adten_t::start_recording(y_grid);
     //
     // f_loss
-    vector<adten_t> aloss = { loss(ac, agrid, adata) };
+    vector<adten_t> aloss = { loss(ay_grid[0]) };
     adfn_t f_loss = adten_t::stop_recording(aloss, "f_loss");
     //
-    // ac
-    ac = adten_t::start_recording(c);
+    // ay_grid
+    ay_grid = adten_t::start_recording(y_grid);
     //
     // adloss
     vector<adten_t> adloss = { adten_t( torch::tensor(1.0) ) };
     //
     // avar_all
-    vector<adten_t> avar_all = f_loss.forward_var(ac);
+    vector<adten_t> avar_all = f_loss.forward_var(ay_grid);
     //
     // agrad
     vector<adten_t> agrad  = f_loss.reverse_der(adloss, avar_all);
@@ -449,23 +413,19 @@ TEST(benchmarks_fit_2dim, plugin) {
     //
     // dom_par, initial_loss, t
     vector<at::Tensor> dom_par;
-    double initial_loss      = loss(c, grid, data).item<double>();
+    double initial_loss = loss(y_grid[0]).item<double>();
     for(size_t t = 0; t < number_learning_steps; ++t) {
         //
         // grad
-        vector<at::Tensor> grad  = f_plugin(c, dom_par);
+        vector<at::Tensor> grad  = f_plugin(y_grid, dom_par);
         //
         // check initial gradient
         if( t == 0 ) {
-            for(size_t j = 0; j < number_coefficients; ++j) {
-                EXPECT_TRUE( grad[j].allclose( initial_grad[j] ) );
-            }
+            EXPECT_TRUE( grad[0].allclose( initial_grad ) );
         }
         //
-        // c
-        for(size_t j = 0; j < number_coefficients; ++j) {
-            c[j] -= learning_rate * grad[j];
-        }
+        // y_grid
+        y_grid[0] -= learning_rate * grad[0];
     }
     //
     // learn_ms
@@ -473,9 +433,8 @@ TEST(benchmarks_fit_2dim, plugin) {
     std::cout << "fit_2dim_plugin learn_ms = " << learn_ms << "\n";
     //
     // relative_loss
-    double relative_loss = loss(c, grid, data).item<double>() / initial_loss;
+    double relative_loss = loss(y_grid[0]).item<double>() / initial_loss;
     EXPECT_LT(relative_loss, expected_relative_loss);
 }
-#endif
 // END_PLUGIN
 #endif
