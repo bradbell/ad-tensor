@@ -84,6 +84,7 @@ The ad-tensor user API is not yet stable; i.e., it may change in ways
 that are not backward compatible.
 
 {xrst_toc_table
+    docs/conda.xrst
     examples/get_started.cpp
     CMakeLists.txt
     cmake/ad_tensorConfig.cmake.in

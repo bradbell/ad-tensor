@@ -382,7 +382,5 @@ TEST(benchmarks_lib, interp2d_test) {
         {check_10, check_11, 0.0},
         {0.0,      0.0,      0.0}
     } );
-    std::cout << "dy_grid = \n" << dy_grid << "\n";
-    std::cout << "dy_check = \n" << dy_check << "\n";
     EXPECT_TRUE( dy_grid.allclose( dy_check ) );
 }

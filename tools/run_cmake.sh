@@ -27,13 +27,14 @@ cmake_cxx_compiler='g++'
 include_gtest="true"
 include_plugin='true'
 build_dir='build/yes_plugin'
+cmake_prefix_path=''
 while [ "$#" -ge 1 ]
 do
     case $1 in
 
         --help)
         echo 'usage: tools/run_cmake.sh [flag1 [flag2 .. ] ]'
-        echo 'possible flags: --help --release --clang --no_gtest --no_plugin'
+        echo 'possible flags: --help --release --clang --no_gtest --no_plugin --conda'
         exit 0
         ;;
 
@@ -55,9 +56,13 @@ do
         build_dir='build/no_plugin'
         ;;
 
+        --conda)
+        cmake_prefix_path="$CONDA_PREFIX"
+        ;;
+
         *)
         echo 'usage: tools/run_cmake.sh [flag1 [flag2 .. ] ]'
-        echo 'possible flags: --help --release --clang'
+        echo 'possible flags: --help --release --clang --conda'
         exit 1
         ;;
 
@@ -113,7 +118,8 @@ cmake -S ../.. -B . \\
     -D CMAKE_CXX_FLAGS='$cxx_flags' \\
     -D CMAKE_C_COMPILER=$cmake_c_compiler \\
     -D CMAKE_CXX_COMPILER=$cmake_cxx_compiler \\
-    -D CMAKE_INSTALL_PREFIX=$prefix
+    -D CMAKE_INSTALL_PREFIX=$prefix \\
+    -D CMAKE_PREFIX_PATH=$cmake_prefix_path
 EOF
 cat temp.cmd
 if ! source temp.cmd 2> cmake.err

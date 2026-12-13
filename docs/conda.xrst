@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
+# SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
+# SPDX-FileContributor: 2026 Bradley M. Bell
+# -----------------------------------------------------------------------------
+{xrst_begin conda usr}
+{xrst_spell
+    cmake
+    gtest
+    libboost
+    devel
+    pytorch
+    clangxx
+    zlib
+    repo
+}
+
+Using Conda to Build ad-tensor in a Bash Shell
+##############################################
+
+Step 1
+******
+Choose a name conda environment name.
+The example command below use ``work`` for the environment name.
+If the environment does not yet exist, run the following commands::
+
+    conda create -n work
+    conda activate work
+
+Step 2
+******
+Install the following required packages::
+
+    conda install git cmake ninja gtest libboost-devel pytorch clangxx zlib
+
+Step 3
+******
+Choose a directory where you will place the ad-tensor repository.
+The example commands below use ``repo`` for this directory.
+Run the following commands::
+
+    cd repo
+    git clone https://github.com/bradbell/ad-tensor.git ad-tensor.git
+    cd ad-tensor.git
+    source tools/tools_path.sh
+
+The last command places the ``tools`` sub-directory,
+of the current working directory, in your path.
+
+Step 4
+******
+Run the examples and tests with the following command::
+
+    check_gtest.sh --conda --clang
+
+
+{xrst_end conda}

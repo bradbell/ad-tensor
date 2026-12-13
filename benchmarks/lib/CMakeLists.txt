@@ -26,5 +26,7 @@ add_library(benchmarks_lib SHARED
 )
 target_link_libraries(benchmarks_lib
     PRIVATE
+    ad_tensor
+    GTest::gtest
     ${TORCH_LIBRARIES}
 )
