@@ -26,6 +26,7 @@ fi
 release_flag=''
 plugin_flag=''
 clang_flag=''
+valgrind=''
 build_dir='build/yes_plugin'
 while [ $# -ge 1 ]
 do
@@ -41,9 +42,12 @@ do
         --clang)
         clang_flag='--clang'
         ;;
+        --valgrind)
+        valgrind='valgrind'
+        ;;
         *)
 cat << EOF
-usage: tools/check_gtest.sh [--release] [--no_plugin] [--clang]
+usage: tools/check_gtest.sh [--release] [--no_plugin] [--clang] [--valgrind]
 EOF
         exit 1
     esac
@@ -66,15 +70,15 @@ cd $build_dir
 #
 # $build_dir/examples/examples
 echo_eval ninja -j $n_job examples
-echo_eval ./examples/examples
+echo_eval $valgrind ./examples/examples
 #
 # $build_dir/tests/tests
 echo_eval ninja -j $n_job tests
-echo_eval ./tests/tests
+echo_eval $valgrind ./tests/tests
 #
 # $build_dir/benchmarks/benchmarks
 echo_eval ninja -j $n_job benchmarks
-echo_eval ./benchmarks/benchmarks
+echo_eval $valgrind ./benchmarks/benchmarks
 #
 echo "$script_path: OK"
 exit 0

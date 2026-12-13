@@ -46,8 +46,6 @@ TEST(tests_adten, index_put)  {
     //
     // f(before, change) = before.index_put(index_vec, change)
     adfn_t f = adten_t::stop_recording(ay, "f");
-    f.print_vectors();
-    f.set_trace(true);
     //
     // change
     change = torch::tensor( {5.0} );
