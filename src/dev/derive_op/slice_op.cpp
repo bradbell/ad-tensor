@@ -172,21 +172,21 @@ void slice_op_t<TensorType>::reverse_der(
     //
     // operand_bar
     TensorType operand_bar;
-    if( start == 0 && end == operand_shape[dim] ) {
+    if( start == 0 && end == operand_shape[size_t(dim)] ) {
         operand_bar = rev_der[op_index];
     } else {
         //
         // zero_start, zero_end
         vector<int64_t> shape( operand_shape.begin(), operand_shape.end() );
-        shape[dim]            = start;
+        shape[size_t(dim)]    = start;
         TensorType zero_start = TensorType( torch::zeros( shape ) );
-        shape[dim]            = operand_shape[dim] - end;
+        shape[size_t(dim)]    = operand_shape[size_t(dim)] - end;
         TensorType zero_end   = TensorType( torch::zeros( shape ) );
         //
         // operand_bar
         if( start == 0 ) {
             operand_bar = ad_tensor::cat({ rev_der[op_index], zero_end}, dim );
-        } else if( end == operand_shape[dim] ) {
+        } else if( end == operand_shape[size_t(dim)] ) {
             operand_bar = ad_tensor::cat({ zero_start, rev_der[op_index]}, dim);
         } else {
             operand_bar = ad_tensor::cat(

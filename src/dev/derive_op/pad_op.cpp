@@ -291,14 +291,14 @@ void pad_op_t<TensorType>::reverse_der(
     for(size_t i = 0; i < n_dim; ++i)
     if( pad_sizes[2 * i] != 0 || pad_sizes[2 * i + 1] != 0 ) {
         int64_t dim       = int64_t( out_shape.size() - i - 1 );
-        int64_t out_size  = out_shape[dim];
+        int64_t out_size  = out_shape[size_t(dim)];
         int64_t pad_left  = pad_sizes[2 * i];
         int64_t pad_right = pad_sizes[2 * i + 1];
         int64_t step      = 1;
         TensorType empty  = in_bar.slice(dim, 0, 0, step);
         if( pad_mode == pad_enum_t::constant ) {
-            size_t start = pad_left;
-            size_t stop  = out_size - pad_right;
+            int64_t start = pad_left;
+            int64_t stop  = out_size - pad_right;
             in_bar = in_bar.slice(dim, start, stop, step);
         } else if( pad_mode == pad_enum_t::replicate ) {
             // keepdim
@@ -322,11 +322,11 @@ void pad_op_t<TensorType>::reverse_der(
                 right = right.sum({dim}, keepdim);
             }
             // middle
-            size_t start = pad_left + 1;
+            int64_t start = pad_left + 1;
             if( pad_left == 0 ) {
                 start = 0;
             }
-            size_t stop  = out_size - pad_right - 1;
+            int64_t stop  = out_size - pad_right - 1;
             if( pad_right == 0 ) {
                 stop = out_size;
             }
@@ -344,7 +344,7 @@ void pad_op_t<TensorType>::reverse_der(
                 TensorType middle = split[2] + split[0].flip({dim});
                 in_bar = ad_tensor::cat( {split[1], middle, split[3]}, dim);
             }
-            assert( in_bar.sizes()[dim] == out_size - pad_left );
+            assert( in_bar.size(dim) == out_size - pad_left );
             if( 0 < pad_right ) {
                 int64_t s0 = out_size - pad_left - 2 * pad_right - 1;
                 int64_t s1 = pad_right;
@@ -354,7 +354,7 @@ void pad_op_t<TensorType>::reverse_der(
                 TensorType middle = split[1] + split[3].flip({dim});
                 in_bar = ad_tensor::cat( {split[0], middle, split[2]}, dim);
             }
-            assert( in_bar.sizes()[dim] == out_size - pad_right - pad_left );
+            assert( in_bar.size(dim) == out_size - pad_right - pad_left );
         } else if( pad_mode == pad_enum_t::circular ) {
             if( 0 < pad_left ) {
                 int64_t s0 = pad_left;
@@ -365,7 +365,7 @@ void pad_op_t<TensorType>::reverse_der(
                 TensorType middle = split[2] + split[0];
                 in_bar = ad_tensor::cat( {split[1], middle, split[3]}, dim);
             }
-            assert( in_bar.sizes()[dim] == out_size - pad_left );
+            assert( in_bar.size(dim) == out_size - pad_left );
             if( 0 < pad_right ) {
                 int64_t s0 = pad_right;
                 int64_t s1 = out_size - pad_left - 2 * pad_right;
@@ -374,7 +374,7 @@ void pad_op_t<TensorType>::reverse_der(
                 TensorType left = split[0] + split[2];
                 in_bar = ad_tensor::cat( {left, split[1]}, dim);
             }
-            assert( in_bar.sizes()[dim] == out_size - pad_left - pad_right );
+            assert( in_bar.size(dim) == out_size - pad_left - pad_right );
         } else {
             assert(false && "pad: reverse_der: invalid mode");
         }

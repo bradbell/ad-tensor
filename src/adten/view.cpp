@@ -142,7 +142,7 @@ adten_t adten_t::view(const c10::IntArrayRef& shape) const
             dev::user_assert( 0 <= shape[i],
                 "AD Tensor view: a shape element is less than zero"
             );
-            tape.m_int64_vec.push_back( size_t( shape[i] ) );
+            tape.m_int64_vec.push_back( shape[i] );
         }
     }
     return adten_t(res_tape_id, res_index, res_tensor, res_vitype);
