@@ -119,8 +119,7 @@ void adfn_t::optimize_int64(
             const_iterator itr   = hash2new_int64.find(hash);
             bool           match = false;
             if( itr != hash2new_int64.end() ) {
-                size_t i_previous = itr->second;
-                assert( i_previous < i_new );
+                assert( itr->second < i_new );
                 match = true;
                 for(size_t i = 0; i <= length; ++i) {
                     match &= m_int64_vec[i_old + i] == m_int64_vec[i_new + i];
