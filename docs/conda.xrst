@@ -19,8 +19,8 @@ Using Conda to Build ad-tensor in a Bash Shell
 
 Step 1
 ******
-Choose a name conda environment name.
-The example command below use ``work`` for the environment name.
+Choose a conda environment name,
+the commands below uses ``work`` for this environment name.
 If the environment does not yet exist, run the following commands::
 
     conda create -n work

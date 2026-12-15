@@ -9,9 +9,9 @@ script_dir="$( dirname -- "${BASH_SOURCE[0]}" )"
 script_dir="$( cd -- "$script_dir" &> /dev/null && pwd )"
 script_path="$script_dir/$(basename $0)"
 # -----------------------------------------------------------------------------
-cd build
-ninja benchmarks
-cd ..
+echo "ninja -C build -j $(tools/n_compile_job.sh) benchmarks"
+ninja -C build -j $(tools/n_compile_job.sh) benchmarks
+#
 echo "machine = $(uname -m)"
 echo "kernel version = $(uname -r)"
 echo "operating system - $(uname -o)"
@@ -35,6 +35,7 @@ p
 b end
 #
 : one
+/benchmarks_lib\./d
 /OK/p
 : end
 EOF
