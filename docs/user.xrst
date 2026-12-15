@@ -84,10 +84,8 @@ The ad-tensor user API is not yet stable; i.e., it may change in ways
 that are not backward compatible.
 
 {xrst_toc_table
-    docs/conda.xrst
+    docs/install.xrst
     examples/get_started.cpp
-    CMakeLists.txt
-    cmake/ad_tensorConfig.cmake.in
     include/ad_tensor/vector.hpp
     include/ad_tensor/adten.hpp
     src/adfn/adfn.cpp
@@ -95,7 +93,6 @@ that are not backward compatible.
     include/ad_tensor/sparsity.hpp
     src/chkpnt.cpp
     src/atom.cpp
-    docs/theory.xrst
     docs/wish_user.xrst
 }
 

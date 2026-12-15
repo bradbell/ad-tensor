@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
+# SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
+# SPDX-FileContributor: 2026 Bradley M. Bell
+# -----------------------------------------------------------------------------
+{xrst_begin install usr}
+{xrst_spell
+    conda
+    gtest
+}
+
+Installing ad-tensor
+####################
+
+Required Packages
+*****************
+See the ubuntu :ref:`benchmarks@Dockerfile`
+and the conda :ref:`conda@Required Packages` .
+
+Building
+********
+{xrst_toc_table
+    CMakeLists.txt
+    cmake/ad_tensorConfig.cmake.in
+    docs/conda.xrst
+}
+
+Installing
+**********
+Change into the build directory and execute::
+
+    ninja install
+
+Note that tools/check_gtest.sh uses build/yes_plugin or build/no_plugin
+for its build directory.
+
+{xrst_end install}

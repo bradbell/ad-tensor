@@ -7,7 +7,7 @@
 // SPDX-FileContributor: 2026 Bradley M. Bell
 // ----------------------------------------------------------------------------
 /*
-{xrst_begin conv1d_theory usr}
+{xrst_begin conv1d_theory dev}
 {xrst_spell
     nx
     nw
