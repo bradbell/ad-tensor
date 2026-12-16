@@ -9,8 +9,8 @@
     eval
 }
 
-The Line Search Utility
-#######################
+A Vector of Tensor Line Search Utility
+######################################
 
 Include File
 ************
@@ -38,6 +38,12 @@ Perform an inexact line search for a minimizer of
     g(step) = loss( start + step * direction)
 
 that is exact when g is quadratic and positive definite.
+
+vector
+******
+{xrst_literal ,
+    BEGIN_VECTOR, END_VECTOR
+}
 
 loss
 ****
@@ -130,29 +136,33 @@ we obtain the minimizer of the quadratic approximation for f
 #include <ad_tensor/ad_tensor.hpp>
 
 namespace {
-        //
-        // domain
-        ad_tensor::vector<at::Tensor> domain(
-            const ad_tensor::vector<at::Tensor>& start     ,
-            const ad_tensor::vector<at::Tensor>& direction ,
-            double                               step      ) {
-            ad_tensor::vector<at::Tensor> x( start.size() );
-            for(size_t i = 0; i < x.size(); ++i) {
-                at::Tensor step_ten = torch::tensor(step).type_as(start[0]);
-                x[i] = start[i] + step_ten * direction[i];
-            }
-            return x;
+    // BEGIN_VECTOR
+    using ad_tensor::vector;
+    // END_VECTOR
+    //
+    //
+    // domain
+    vector<at::Tensor> domain(
+        const vector<at::Tensor>& start     ,
+        const vector<at::Tensor>& direction ,
+        double                    step      ) {
+        vector<at::Tensor> x( start.size() );
+        for(size_t i = 0; i < x.size(); ++i) {
+            at::Tensor step_ten = torch::tensor(step).type_as(start[0]);
+            x[i] = start[i] + step_ten * direction[i];
         }
+        return x;
+    }
 }
 
 // BEGIN_LINE_SEARCH
 std::tuple<double, double, size_t, bool> line_search(
-    std::function< double(const ad_tensor::vector<at::Tensor>&) >  loss      ,
-    const ad_tensor::vector<at::Tensor>&                           start     ,
-    const ad_tensor::vector<at::Tensor>&                           direction ,
-    double                                                         loss_in   ,
-    double                                                         step_in   ,
-    size_t                                                         max_eval  )
+    std::function< double(const vector<at::Tensor>&) >  loss      ,
+    const vector<at::Tensor>&                           start     ,
+    const vector<at::Tensor>&                           direction ,
+    double                                              loss_in   ,
+    double                                              step_in   ,
+    size_t                                              max_eval  )
 {
 #ifndef NDEBUG
     assert( loss_in == loss( start ) );
@@ -179,7 +189,7 @@ std::tuple<double, double, size_t, bool> line_search(
     bool   quadratic = false;
     //
     // x, f1, n_eval
-    ad_tensor::vector<at::Tensor> x;
+    vector<at::Tensor> x;
     x = domain(start, direction, step + h);
     double f1 = loss(x);
     ++n_eval;
@@ -257,9 +267,6 @@ std::tuple<double, double, size_t, bool> line_search(
 
 // BEGIN_EXAMPLE
 namespace {
-    // vector
-    using ad_tensor::vector;
-    //
     // loss
     double loss(const vector<at::Tensor> arg) {
         double sumsq =  (arg[0] * arg[0] ).sum().item<double>();
