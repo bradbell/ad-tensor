@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: EPL-2.0 OR GPL-2.0-or-later
+# SPDX-FileCopyrightText: Bradley M. Bell <bradbell@seanet.com>
+# SPDX-FileContributor: 2026 Bradley M. Bell
+# -----------------------------------------------------------------------------
+{xrst_begin example_app usr}
+
+Example Applications of ad-tensor and at::Tensor
+################################################
+{xrst_toc_table
+    examples/app/line_search.cpp
+}
+
+{xrst_end example_app}

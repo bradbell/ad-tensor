@@ -53,6 +53,7 @@ add_executable(examples
     adten/unary/sin.cpp
     adten/view.cpp
     adten/where.cpp
+    app/line_search.cpp
     atom/ad_forward_der.cpp
     atom/ad_reverse_der.cpp
     atom/get_started.cpp

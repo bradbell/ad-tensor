@@ -3,7 +3,7 @@
 // SPDX-FileContributor: 2026 Bradley M. Bell
 // ----------------------------------------------------------------------------
 /*
-{xrst_begin line_search ben}
+{xrst_begin line_search usr}
 {xrst_spell
     hpp
     eval
@@ -14,7 +14,7 @@ The Line Search Utility
 
 Include File
 ************
-benchmarks/lib/line_search.hpp
+examples/lib/line_search.hpp
 
 Syntax
 ******
@@ -266,7 +266,7 @@ namespace {
         return sumsq;
     }
 }
-TEST(benchmarks_lib, line_search) {
+TEST(examples_app, line_search) {
     //
     // options
     auto options = torch::TensorOptions().dtype(torch::kFloat64);

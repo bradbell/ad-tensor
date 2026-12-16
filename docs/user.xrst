@@ -86,6 +86,7 @@ that are not backward compatible.
 {xrst_toc_table
     docs/install.xrst
     examples/get_started.cpp
+    examples/app/app.xrst
     include/ad_tensor/vector.hpp
     include/ad_tensor/adten.hpp
     src/adfn/adfn.cpp
