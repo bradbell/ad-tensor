@@ -21,7 +21,7 @@ Syntax
 ::
 
     auto [loss_out, step_out, n_eval, quadratic] = line_search(
-        loss, start, direction, loss_in, step_in, max_eval
+        loss, start, direction, loss_in, step_in, max_bracket
     )
 
 Prototype
@@ -67,9 +67,10 @@ step_in
 *******
 is the initial step size.
 
-max_eval
-********
-is the maximum number of evaluations of loss to try.
+max_bracket
+***********
+is the maximum number of evaluations of loss to use when trying
+to bracket the minimum.
 
 loss_out
 ********
@@ -78,6 +79,8 @@ is the value of the loss at the approximate minimizer.
 step_out
 ********
 is the step corresponding to the approximate minimizer.
+If step_out is zero, perhaps max_bracket should be larger,
+step_in should be smaller, or direction is not a descent direction.
 
 n_eval
 ******
@@ -157,12 +160,12 @@ namespace {
 
 // BEGIN_LINE_SEARCH
 std::tuple<double, double, size_t, bool> line_search(
-    std::function< double(const vector<at::Tensor>&) >  loss      ,
-    const vector<at::Tensor>&                           start     ,
-    const vector<at::Tensor>&                           direction ,
-    double                                              loss_in   ,
-    double                                              step_in   ,
-    size_t                                              max_eval  )
+    std::function< double(const vector<at::Tensor>&) >  loss         ,
+    const vector<at::Tensor>&                           start        ,
+    const vector<at::Tensor>&                           direction    ,
+    double                                              loss_in      ,
+    double                                              step_in      ,
+    size_t                                              max_bracket  )
 {
 #ifndef NDEBUG
     assert( loss_in == loss( start ) );
@@ -200,8 +203,9 @@ std::tuple<double, double, size_t, bool> line_search(
         f3 = f1;
         x  = domain(start, direction, step + h / 3.0);
         f1 = loss(x);
+        ++n_eval;
         while( f1 > f0 ) {
-            if( n_eval == max_eval ) {
+            if( n_eval == max_bracket ) {
                 return std::tuple<double, double, size_t, bool>
                     (loss_in, step, n_eval, quadratic);
             }
@@ -214,8 +218,9 @@ std::tuple<double, double, size_t, bool> line_search(
     } else {
         x  = domain(start, direction, step + 3.0 * h);
         f3 = loss(x);
+        ++n_eval;
         while( f1 >= f3 ) {
-            if( n_eval == max_eval ) {
+            if( n_eval == max_bracket ) {
                 step = step + h;
                 return std::tuple<double, double, size_t, bool>
                     (f1, step, n_eval, quadratic);
@@ -278,12 +283,12 @@ TEST(examples_app, line_search) {
     // options
     auto options = torch::TensorOptions().dtype(torch::kFloat64);
     //
-    // start, direction, loss_in, step_in, max_eval
-    vector<at::Tensor> start     = { torch::tensor({10.0, 10.0}, options )};
-    vector<at::Tensor> direction = { torch::tensor({-1.0, -1.0}, options )};
-    double             loss_in   = loss(start);
-    double             step_in   = 1.0;
-    size_t             max_eval  = 5;
+    // start, direction, loss_in, step_in, max_bracket
+    vector<at::Tensor> start        = { torch::tensor({10.0, 10.0}, options )};
+    vector<at::Tensor> direction    = { torch::tensor({-1.0, -1.0}, options )};
+    double             loss_in      = loss(start);
+    double             step_in      = 1.0;
+    size_t             max_bracket  = 5;
     //
     // check, rtol, atol
     at::Tensor check = torch::tensor( {0.0, 0.0}, options );
@@ -291,7 +296,7 @@ TEST(examples_app, line_search) {
     double atol = 1e-06;
     {   // x
         auto [ loss_out, step_out, n_eval, quadratic ] = line_search(
-            loss, start, direction, loss_in, step_in, max_eval
+            loss, start, direction, loss_in, step_in, max_bracket
         );
         vector<at::Tensor> x = domain(start, direction, step_out);
         EXPECT_TRUE( x[0].allclose(check, rtol, atol) );
@@ -299,7 +304,7 @@ TEST(examples_app, line_search) {
     {   // direction, x
         direction = { torch::tensor({-100.0, -100.0}, options )};
         auto [ loss_out, step_out, n_eval, quadratic ] = line_search(
-            loss, start, direction, loss_in, step_in, max_eval
+            loss, start, direction, loss_in, step_in, max_bracket
         );
         vector<at::Tensor> x = domain(start, direction, step_out);
         EXPECT_TRUE( x[0].allclose(check, rtol, atol) );
