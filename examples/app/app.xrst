@@ -8,6 +8,7 @@ Example Applications of ad-tensor and at::Tensor
 ################################################
 {xrst_toc_table
     examples/app/line_search.cpp
+    examples/app/conj_grad.cpp
 }
 
 {xrst_end example_app}
